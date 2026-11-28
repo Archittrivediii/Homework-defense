@@ -1,0 +1,14 @@
+Q2. A shopkeeper buys a phone for Rs 8000 and sells it at 15% profit. Then he buys another phone with all that money and sells it at 10% loss. Find his total profit or loss.
+
+First sale: profit = 15% of 8000 = 0.15 x 8000 = 1200
+so SP1 = 8000 + 1200 = 9200
+
+He uses all 9200 to buy second phone so CP2 = 9200
+loss = 10% of 9200 = 920
+SP2 = 9200 - 920 = 8280
+
+He started with 8000 and finally has 8280.
+Total = 8280 - 8000 = 280 profit
+
+(I first did 15 - 10 = 5% of 8000 = 400 but that is wrong because the 10% is on 9200 not 8000)
+Answer: profit of Rs 280

@@ -1,0 +1,112 @@
+from datetime import datetime, timezone
+from typing import Annotated, Literal
+
+from pydantic import AfterValidator, BaseModel, Field, field_validator
+
+from .config import MAX_ANSWER, MAX_NAME, MAX_SUBMISSION
+
+QuestionType = Literal["why_this_choice", "counterfactual", "modify", "other"]
+Verdict = Literal["consistent", "partial", "cant_explain"]
+OverallStatus = Literal["needs_conversation", "recommend_follow_up", "looks_consistent"]
+
+# SQLite drops tzinfo; all stored times are UTC, so re-attach it for the API.
+UtcDatetime = Annotated[
+    datetime, AfterValidator(lambda d: d if d.tzinfo else d.replace(tzinfo=timezone.utc))
+]
+
+QUESTION_TYPES: tuple[str, ...] = ("why_this_choice", "counterfactual", "modify", "other")
+VERDICTS: tuple[str, ...] = ("consistent", "partial", "cant_explain")
+
+
+# ---------- Gemini output shapes (plain str so the SDK schema stays simple;
+# values are checked again in services/gemini.py) ----------
+
+
+class GeminiQuestion(BaseModel):
+    type: str
+    quoted_reference: str = Field(
+        description="The exact line, variable name or sentence from the submission this question is about"
+    )
+    text: str
+
+
+class GeminiQuestions(BaseModel):
+    questions: list[GeminiQuestion]
+
+
+class GeminiScore(BaseModel):
+    verdict: str
+    evidence_from_answer: str
+    evidence_from_submission: str
+    follow_up_question: str
+
+
+# ---------- API ----------
+
+
+class CreateSessionIn(BaseModel):
+    student_name: str = Field(min_length=1, max_length=MAX_NAME)
+    submission_text: str = Field(min_length=20, max_length=MAX_SUBMISSION)
+
+    @field_validator("student_name", "submission_text")
+    @classmethod
+    def _strip(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("must not be blank")
+        return v
+
+
+class QuestionOut(BaseModel):
+    id: str
+    position: int
+    type: QuestionType
+    text: str
+
+
+class CreateSessionOut(BaseModel):
+    session_id: str
+    questions: list[QuestionOut]
+
+
+class AnswerIn(BaseModel):
+    question_id: str
+    answer_text: str = Field(default="", max_length=MAX_ANSWER)
+    first_word_ms: int | None = Field(default=None, ge=0, le=600_000)
+    total_ms: int | None = Field(default=None, ge=0, le=600_000)
+
+
+class ScoreOut(BaseModel):
+    verdict: Verdict
+    evidence_from_answer: str
+    evidence_from_submission: str
+    follow_up_question: str
+    needs_review: bool = False
+
+
+class ReportAnswer(BaseModel):
+    question: QuestionOut
+    answer_text: str | None
+    first_word_ms: int | None
+    total_ms: int | None
+    verdict: Verdict | None
+    evidence_from_answer: str | None
+    evidence_from_submission: str | None
+    follow_up_question: str | None
+    needs_review: bool
+
+
+class ReportOut(BaseModel):
+    session_id: str
+    student_name: str
+    submission_text: str
+    created_at: UtcDatetime
+    overall_status: OverallStatus | None
+    answers: list[ReportAnswer]
+
+
+class SessionSummary(BaseModel):
+    session_id: str
+    student_name: str
+    created_at: UtcDatetime
+    overall_status: OverallStatus | None

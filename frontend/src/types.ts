@@ -1,0 +1,58 @@
+export type QuestionType = 'why_this_choice' | 'counterfactual' | 'modify' | 'other'
+export type Verdict = 'consistent' | 'partial' | 'cant_explain'
+export type OverallStatus = 'needs_conversation' | 'recommend_follow_up' | 'looks_consistent'
+
+export interface Question {
+  id: string
+  position: number
+  type: QuestionType
+  text: string
+}
+
+export interface CreateSessionResponse {
+  session_id: string
+  questions: Question[]
+}
+
+export interface AnswerRequest {
+  question_id: string
+  answer_text: string
+  first_word_ms: number | null
+  total_ms: number | null
+}
+
+export interface Score {
+  verdict: Verdict
+  evidence_from_answer: string
+  evidence_from_submission: string
+  follow_up_question: string
+  needs_review: boolean
+}
+
+export interface ReportAnswer {
+  question: Question
+  answer_text: string | null
+  first_word_ms: number | null
+  total_ms: number | null
+  verdict: Verdict | null
+  evidence_from_answer: string | null
+  evidence_from_submission: string | null
+  follow_up_question: string | null
+  needs_review: boolean
+}
+
+export interface Report {
+  session_id: string
+  student_name: string
+  submission_text: string
+  created_at: string
+  overall_status: OverallStatus | null
+  answers: ReportAnswer[]
+}
+
+export interface SessionSummary {
+  session_id: string
+  student_name: string
+  created_at: string
+  overall_status: OverallStatus | null
+}
