@@ -39,7 +39,24 @@ Postgres on Supabase, reached only by the FastAPI backend. All ids are `uuid` an
 | `evidence_answer` | TEXT | Short quote from the answer |
 | `evidence_submission` | TEXT | Part of the submission it was compared with |
 | `follow_up` | TEXT | Question the teacher could ask in person |
+| `input_source` | TEXT | `spoken`, `spoken_edited` or `typed`; set by the server by comparing the answer with its own transcripts |
+| `transcriber` | TEXT | `wispr` or `gemini`, for spoken answers |
+| `detected_language` | TEXT | Language Wispr detected, e.g. `hi` |
 | `needs_review` | BOOLEAN | True when Gemini's evidence quote was not found in the answer (Security tab) |
+| `created_at` | TIMESTAMPTZ | Set on insert |
+
+### transcripts
+
+One row per in-app recording. Audio is not stored.
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | UUID | Primary key |
+| `question_id` | UUID | Foreign key to `questions.id`, delete cascades |
+| `engine` | TEXT | `wispr` or `gemini` |
+| `text` | TEXT | Transcript |
+| `detected_language` | TEXT | From Wispr |
+| `audio_ms` | INTEGER | Recording length |
 | `created_at` | TIMESTAMPTZ | Set on insert |
 
 ## Rules

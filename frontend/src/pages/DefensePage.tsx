@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { api, ApiError } from '../api'
 import { AnswerBox } from '../components/AnswerBox'
 import { btnPrimary, btnSecondary, Layout } from '../components/Layout'
 import { Timer } from '../components/Timer'
-import { ANSWER_MS, useDefense, type SendState } from '../hooks/useDefense'
-import type { Question } from '../types'
+import { ANSWER_MS, useDefense, type SendState, type SettleFn } from '../hooks/useDefense'
+import { useVoice } from '../hooks/useVoice'
+import { releaseMic } from '../lib/recorder'
+import type { Question, VoiceLang } from '../types'
 
 interface Loaded {
   questions: Question[]
@@ -52,8 +54,24 @@ export default function DefensePage() {
 }
 
 function Defense({ sessionId, questions, startIndex }: { sessionId: string } & Loaded) {
-  const d = useDefense(sessionId, questions, startIndex)
+  const settleRef = useRef<SettleFn>(() => null)
+  const d = useDefense(sessionId, questions, startIndex, settleRef)
+  const [lang, setLang] = useState<VoiceLang>('auto')
+  const [engine, setEngine] = useState<'wispr' | 'gemini' | 'none' | null>(null)
+  const voice = useVoice({
+    sessionId,
+    questionId: d.question?.id,
+    lang,
+    onText: d.appendText,
+    onStart: d.markSpeaking,
+  })
+  settleRef.current = voice.settle
   const navigate = useNavigate()
+
+  useEffect(() => {
+    api.getConfig().then((c) => setEngine(c.transcriber), () => setEngine(null))
+    return () => releaseMic() // turn the mic light off when the defense ends
+  }, [])
 
   useEffect(() => {
     if (d.allSent) navigate(`/report/${sessionId}`, { replace: true })
@@ -103,6 +121,10 @@ function Defense({ sessionId, questions, startIndex }: { sessionId: string } & L
           key={q.id}
           value={d.text}
           onChange={d.setText}
+          voice={voice}
+          lang={lang}
+          onLang={setLang}
+          engine={engine}
           focusKey={`${q.id}-${d.notice ?? ''}-${d.phase}`}
         />
 
@@ -111,10 +133,10 @@ function Defense({ sessionId, questions, startIndex }: { sessionId: string } & L
           <button
             type="button"
             onClick={d.next}
-            disabled={d.phase === 'grace'}
+            disabled={d.phase === 'grace' || d.settling}
             className={`${btnPrimary} w-full sm:w-auto`}
           >
-            {isLast ? 'Finish' : 'Next question'}
+            {d.settling ? 'Getting your words...' : isLast ? 'Finish' : 'Next question'}
           </button>
         </div>
 
@@ -138,7 +160,7 @@ function StatusLine({ phase }: { phase: string }) {
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-blue-400 opacity-75" />
           <span className="relative inline-flex h-3 w-3 rounded-full bg-blue-700" />
         </span>
-        Listening... answer out loud now
+        Your turn: hold the mic button and answer out loud
       </p>
     )
   if (phase === 'grace') return <p className="font-semibold text-slate-900">Time's up</p>

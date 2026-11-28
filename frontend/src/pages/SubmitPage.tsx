@@ -2,7 +2,9 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api, ApiError } from '../api'
 import { btnPrimary, btnSecondary, Layout } from '../components/Layout'
+import { WaveIcon } from '../components/WaveIcon'
 import { DEMO_ASSIGNMENT } from '../demo'
+import { getMicStream } from '../lib/recorder'
 
 const MAX_NAME = 80
 const MAX_SUBMISSION = 8000
@@ -22,6 +24,9 @@ export default function SubmitPage() {
     if (!canStart) return
     setLoading(true)
     setError(null)
+    // Ask for the mic now, on this click, so the first answer can start instantly.
+    // Still start the defense if it is refused: the defense screen explains how to fix it.
+    getMicStream().catch(() => {})
     try {
       const res = await api.createSession(name.trim(), text)
       navigate(`/defense/${res.session_id}`, { state: { questions: res.questions } })
@@ -67,11 +72,29 @@ export default function SubmitPage() {
       ) : (
         <form onSubmit={start} className="flex flex-col gap-5">
           <div>
-            <h1 className="text-2xl font-bold">Defend your assignment</h1>
+            <h1 className="text-2xl font-bold">Defend your assignment, out loud</h1>
             <p className="mt-1 text-slate-600">
-              Paste your work. You will get 4 questions about it, 30 seconds each, answered out loud.
+              Paste your work, then explain it in your own voice.
             </p>
           </div>
+
+          <ol className="grid gap-3 rounded-2xl bg-blue-50 p-4 sm:grid-cols-3" aria-label="How it works">
+            {[
+              ['1', 'Paste your work', 'Code, a solution or an essay.'],
+              ['2', 'Get 4 questions', 'About your own submission, 30 seconds each.'],
+              ['3', 'Answer by voice', 'Hold the mic and speak. Wispr Flow turns your voice into text.'],
+            ].map(([n, title, body]) => (
+              <li key={n} className="flex gap-3">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-700 font-bold text-white">
+                  {n === '3' ? <WaveIcon /> : n}
+                </span>
+                <span>
+                  <span className="block font-semibold">{title}</span>
+                  <span className="text-sm text-slate-600">{body}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
 
           <label className="flex flex-col gap-2">
             <span className="font-semibold">Your name</span>
@@ -118,8 +141,9 @@ export default function SubmitPage() {
           </div>
 
           <p className="text-sm text-slate-600">
-            Privacy: we store your name, your assignment and the text of your answers so your teacher
-            can read the report. No audio is recorded or stored.
+            Privacy: your voice is sent to Wispr Flow to be turned into text, then discarded. We store
+            only your name, your assignment and the text of your answers, so your teacher can read
+            the report. The browser will ask to use your microphone.
           </p>
         </form>
       )}

@@ -4,6 +4,8 @@ import type {
   Report,
   Score,
   SessionSummary,
+  TranscribeResponse,
+  VoiceLang,
 } from './types'
 
 const BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:8000'
@@ -27,7 +29,12 @@ async function request<T>(path: string, init: RequestInit = {}, retries = 1): Pr
     try {
       res = await fetch(BASE + path, {
         ...init,
-        headers: init.body ? { 'Content-Type': 'application/json' } : undefined,
+        headers:
+          init.body instanceof Blob
+            ? { 'Content-Type': init.body.type || 'application/octet-stream' }
+            : init.body
+              ? { 'Content-Type': 'application/json' }
+              : undefined,
       })
     } catch {
       if (attempt < retries) {
@@ -69,6 +76,15 @@ export const api = {
       body: JSON.stringify(body),
     }),
   getReport: (sessionId: string) => request<Report>(`/sessions/${encodeURIComponent(sessionId)}/report`),
+  /** Send a WAV recording; the backend transcribes it with Wispr Flow. Not retried here:
+   *  the voice hook keeps the audio and offers its own Retry. */
+  transcribe: (sessionId: string, questionId: string, wav: Blob, lang: VoiceLang) =>
+    request<TranscribeResponse>(
+      `/sessions/${encodeURIComponent(sessionId)}/questions/${encodeURIComponent(questionId)}/transcribe?lang=${lang}`,
+      { method: 'POST', body: wav },
+      0,
+    ),
+  getConfig: () => request<{ transcriber: 'wispr' | 'gemini' | 'none' }>('/config'),
   listSessions: () => request<SessionSummary[]>('/sessions'),
   deleteSession: (sessionId: string) =>
     request<void>(`/sessions/${encodeURIComponent(sessionId)}`, { method: 'DELETE' }),

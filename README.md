@@ -14,7 +14,9 @@ cp .env.example .env        # set GEMINI_API_KEY, GEMINI_MODEL and DATABASE_URL 
 
 The database is the Supabase project `homework-defense`; its schema is `backend/supabase/migrations/001_init.sql` (already applied). Without `DATABASE_URL` the backend falls back to a local SQLite file.
 
-Tests (Gemini mocked, in-memory SQLite): `DATABASE_URL=sqlite:// .venv/bin/python -m pytest -q`
+Voice: students hold a mic button and speak; the backend transcribes with the Wispr Flow API (`WISPR_API_KEY` in `.env`). Until that key is set, Gemini transcribes as a labelled stand-in. Use Chrome or Edge on `localhost` (the mic needs a secure origin).
+
+Tests (Gemini and Wispr mocked, in-memory SQLite): `DATABASE_URL=sqlite:// .venv/bin/python -m pytest -q`
 
 ### Prompt tests (run these first; need a real key)
 

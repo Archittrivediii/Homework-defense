@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react'
 import { api, ApiError } from '../api'
 import { speak } from '../lib/speech'
 import type { AnswerRequest, Question } from '../types'
@@ -25,13 +25,26 @@ export interface SendState {
 const now = () => performance.now()
 export const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length
 
-export function useDefense(sessionId: string, questions: Question[], startIndex = 0) {
+/** Max wait for a recording in progress to be transcribed before the answer is sent anyway. */
+export const SETTLE_TIMEOUT_MS = 15_000
+
+/** Returns a promise while a recording or transcription is in flight, else null. */
+export type SettleFn = () => Promise<void> | null
+
+export function useDefense(
+  sessionId: string,
+  questions: Question[],
+  startIndex = 0,
+  settleRef?: MutableRefObject<SettleFn>,
+) {
   const [index, setIndex] = useState(startIndex)
   const [phase, setPhase] = useState<Phase>(questions.length > startIndex ? 'reading' : 'finished')
   const [text, setTextState] = useState('')
   const [remainingMs, setRemainingMs] = useState(ANSWER_MS)
   const [notice, setNotice] = useState<string | null>(null)
   const [sends, setSends] = useState<Record<string, SendState>>({})
+  /** True while waiting for the voice transcript before sending. */
+  const [settling, setSettling] = useState(false)
 
   // Refs hold values the timers read, so callbacks never see stale state.
   const textRef = useRef('')
@@ -82,12 +95,25 @@ export function useDefense(sessionId: string, questions: Question[], startIndex 
     [send],
   )
 
-  const finish = useCallback(
+  /** Wait for any recording/transcription, then run `then`. Synchronous when nothing is pending. */
+  const afterSettle = useCallback(
+    (then: () => void) => {
+      const pending = settleRef?.current() ?? null
+      if (!pending) return then()
+      setSettling(true)
+      const cap = new Promise<void>((r) => setTimeout(r, SETTLE_TIMEOUT_MS))
+      Promise.race([pending, cap])
+        .catch(() => {})
+        .then(() => {
+          setSettling(false)
+          then()
+        })
+    },
+    [settleRef],
+  )
+
+  const complete = useCallback(
     (reason: 'next' | 'timeout') => {
-      if (finishedRef.current) return
-      finishedRef.current = true
-      clearTimers()
-      cancelSpeechRef.current()
       const i = indexRef.current
       const q = questions[i]
       const answer = textRef.current.trim()
@@ -102,6 +128,17 @@ export function useDefense(sessionId: string, questions: Question[], startIndex 
       else setPhase('finished')
     },
     [questions, send],
+  )
+
+  const finish = useCallback(
+    (reason: 'next' | 'timeout') => {
+      if (finishedRef.current) return
+      finishedRef.current = true
+      clearTimers()
+      cancelSpeechRef.current()
+      afterSettle(() => complete(reason))
+    },
+    [afterSettle, complete],
   )
 
   const startTimer = useCallback(() => {
@@ -142,6 +179,15 @@ export function useDefense(sessionId: string, questions: Question[], startIndex 
     }
   }, [index, questions, startTimer])
 
+  /** The student started speaking (pressed the record button). This is the true
+   *  "first word" time, unlike dictation, where text only appears after they stop. */
+  const markSpeaking = useCallback(() => {
+    if (finishedRef.current) return
+    if (startRef.current === null) startTimer()
+    if (firstTextRef.current === null)
+      firstTextRef.current = startRef.current === null ? 0 : now() - startRef.current
+  }, [startTimer])
+
   const setText = useCallback(
     (v: string) => {
       textRef.current = v
@@ -161,7 +207,15 @@ export function useDefense(sessionId: string, questions: Question[], startIndex 
     [startTimer],
   )
 
-  const next = useCallback(() => {
+  const appendText = useCallback(
+    (t: string) => {
+      const cur = textRef.current.trim()
+      setText(cur ? `${cur} ${t}` : t)
+    },
+    [setText],
+  )
+
+  const nextNow = useCallback(() => {
     if (finishedRef.current) return
     const remaining = startRef.current === null ? ANSWER_MS : ANSWER_MS - (now() - startRef.current)
     if (
@@ -177,6 +231,12 @@ export function useDefense(sessionId: string, questions: Question[], startIndex 
     finish('next')
   }, [finish, startTimer])
 
+  // Next while recording: stop, wait for the transcript, then check it like any answer.
+  const next = useCallback(() => {
+    if (finishedRef.current || settling) return
+    afterSettle(nextNow)
+  }, [afterSettle, nextNow, settling])
+
   const pending = questions.slice(startIndex)
   const allSent = phase === 'finished' && pending.every((q) => sends[q.id]?.status === 'done')
 
@@ -186,6 +246,9 @@ export function useDefense(sessionId: string, questions: Question[], startIndex 
     phase,
     text,
     setText,
+    appendText,
+    markSpeaking,
+    settling,
     remainingMs,
     notice,
     next,

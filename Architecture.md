@@ -23,7 +23,11 @@ Vite, React, TypeScript and Tailwind CSS. State lives in React hooks (a `useDefe
 | `VerdictBadge` | Coloured badge with a text label |
 | `api.ts` | Typed calls to the backend with retry |
 
-Voice handling: the browser `speechSynthesis` reads each question. The answer box is a plain textarea, so Wispr Flow or any dictation tool can type into it. The mic button uses the Web Speech API (`en-IN`, `hi-IN`) as a fallback. Time-to-first-word is the gap between the timer starting and the first text appearing; total time is the gap to Next.
+Voice handling: the browser `speechSynthesis` reads each question. The student answers by holding a mic button (or tapping to start and stop). The browser records 16 kHz mono 16-bit WAV, the format the Wispr Flow API takes, and posts it to the backend. The backend sends it to the Wispr Flow REST API with the Wispr key kept server-side, and with the submission's identifiers and names (`counts.get`, `top_words`, `Kabir`) as Wispr's `dictionary_context`, so code terms are transcribed correctly. The transcript is appended to an editable answer box. Without `WISPR_API_KEY`, Gemini transcribes as a stand-in and the UI and report say so. Wispr is warmed up (its `warmup_dash` endpoint) while Gemini writes the questions.
+
+Spoken vs typed: the backend keeps the text of every recording it transcribed for a question. When the answer arrives, it compares the answer with those transcripts and labels it `spoken`, `spoken_edited` or `typed`; the client cannot claim this. A ChatGPT answer pasted into the box is labelled typed, which is what makes voice the anti-cheating mechanism.
+
+Timing: `first_word_ms` is when the student pressed the mic (a real start time), or for typed answers when text first appeared; total time is the gap to Next.
 
 ## Backend API
 
@@ -32,6 +36,8 @@ Python FastAPI with Pydantic models. Layout: `main.py`, `routers/`, `services/ge
 | Method and path | Request | Response |
 | --- | --- | --- |
 | `POST /sessions` | `student_name`, `submission_text` | `session_id`, 4 questions (`id`, `position`, `type`, `text`) |
+| `POST /sessions/{id}/questions/{qid}/transcribe?lang=auto\|en\|hi` | Raw WAV body (16 kHz mono 16-bit, at most 45 s) | `text`, `engine` (`wispr` or `gemini`), `detected_language`, `audio_ms`, `transcribe_ms` |
+| `GET /config` | none | `transcriber`: which engine is active (no secrets) |
 | `POST /sessions/{id}/answers` | `question_id`, `answer_text`, `first_word_ms`, `total_ms` | `verdict`, `evidence_from_answer`, `evidence_from_submission`, `follow_up_question` |
 | `GET /sessions/{id}/report` | none | Session, `overall_status`, all answers |
 | `GET /sessions` | none | Name, date and `overall_status` per session |

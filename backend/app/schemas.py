@@ -8,6 +8,8 @@ from .config import MAX_ANSWER, MAX_NAME, MAX_SUBMISSION
 QuestionType = Literal["why_this_choice", "counterfactual", "modify", "other"]
 Verdict = Literal["consistent", "partial", "cant_explain"]
 OverallStatus = Literal["needs_conversation", "recommend_follow_up", "looks_consistent"]
+InputSource = Literal["spoken", "spoken_edited", "typed"]
+Transcriber = Literal["wispr", "gemini"]
 
 # SQLite drops tzinfo; all stored times are UTC, so re-attach it for the API.
 UtcDatetime = Annotated[
@@ -84,6 +86,14 @@ class ScoreOut(BaseModel):
     needs_review: bool = False
 
 
+class TranscribeOut(BaseModel):
+    text: str
+    engine: Transcriber
+    detected_language: str | None
+    audio_ms: int
+    transcribe_ms: int
+
+
 class ReportAnswer(BaseModel):
     question: QuestionOut
     answer_text: str | None
@@ -94,6 +104,9 @@ class ReportAnswer(BaseModel):
     evidence_from_submission: str | None
     follow_up_question: str | None
     needs_review: bool
+    input_source: InputSource | None = None
+    transcriber: Transcriber | None = None
+    detected_language: str | None = None
 
 
 class ReportOut(BaseModel):

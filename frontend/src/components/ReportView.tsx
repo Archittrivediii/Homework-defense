@@ -1,4 +1,5 @@
 import type { OverallStatus, QuestionType, Report, ReportAnswer } from '../types'
+import { WaveIcon } from './WaveIcon'
 import { StatusBadge, VerdictBadge } from './VerdictBadge'
 
 export const DISCLAIMER =
@@ -20,20 +21,36 @@ const TYPE_LABEL: Record<QuestionType, string> = {
 
 const secs = (ms: number) => `${(ms / 1000).toFixed(ms < 10_000 ? 1 : 0)} s`
 
-/** With Wispr Flow the text usually appears in one burst when the student stops talking,
- *  so this is "when the answer appeared", not when they started speaking. */
+const LANG_NAMES: Record<string, string> = { en: 'English', hi: 'Hindi' }
+
+/** Spoken answers: we know when the student pressed the mic, so that is a real start time.
+ *  Typed or dictated-elsewhere answers: we only know when text first appeared. */
 export function timingText(a: ReportAnswer): string {
   if (a.answer_text === null) return 'Not answered yet'
   if (!a.answer_text) return a.total_ms ? `No answer in ${secs(a.total_ms)}` : 'No answer'
+  const spoken = a.input_source === 'spoken' || a.input_source === 'spoken_edited'
   const parts: string[] = []
-  if (a.first_word_ms !== null) parts.push(`answer appeared after ${secs(a.first_word_ms)}`)
+  if (a.first_word_ms !== null)
+    parts.push(`${spoken ? 'started speaking' : 'answer appeared'} after ${secs(a.first_word_ms)}`)
   if (a.total_ms !== null) parts.push(`${secs(a.total_ms)} in total`)
   const s = parts.join(', ')
   return s ? s[0].toUpperCase() + s.slice(1) : ''
 }
 
+export function sourceText(a: ReportAnswer): string | null {
+  const engine = a.transcriber === 'gemini' ? 'Gemini stand-in' : 'Wispr Flow'
+  const lang = a.detected_language ? ` · ${LANG_NAMES[a.detected_language] ?? a.detected_language}` : ''
+  if (a.input_source === 'spoken') return `Spoken, transcribed by ${engine}${lang}`
+  if (a.input_source === 'spoken_edited') return `Spoken (${engine}${lang}), then edited by hand`
+  if (a.input_source === 'typed') return 'Typed or pasted, not spoken in the app'
+  return null
+}
+
 export function ReportView({ report }: { report: Report }) {
   const scored = report.answers.filter((a) => a.verdict).length
+  const given = report.answers.filter((a) => a.answer_text)
+  const spoken = given.filter((a) => a.input_source === 'spoken' || a.input_source === 'spoken_edited')
+  const typed = given.filter((a) => a.input_source === 'typed')
   return (
     <article className="flex flex-col gap-5" aria-label={`Report for ${report.student_name}`}>
       <header className="flex flex-col gap-3">
@@ -47,6 +64,16 @@ export function ReportView({ report }: { report: Report }) {
         </p>
         {report.overall_status && (
           <p className="text-slate-900">{STATUS_ADVICE[report.overall_status]}</p>
+        )}
+        {given.length > 0 && (
+          <p className="flex flex-wrap items-center gap-2 rounded-xl bg-blue-50 p-3 text-slate-900">
+            <WaveIcon className="h-5 w-5 text-blue-700" />
+            <span>
+              <strong>Voice:</strong> {spoken.length} of {given.length} answers spoken out loud
+              {typed.length > 0 &&
+                `; ${typed.length} typed or pasted, so they don't show the student explaining it themselves`}
+            </span>
+          </p>
         )}
         <p className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-slate-600">
           {DISCLAIMER}
@@ -86,6 +113,16 @@ function AnswerCard({ a, total }: { a: ReportAnswer; total: number }) {
           <p className="mt-1 whitespace-pre-wrap">{a.answer_text}</p>
         ) : (
           <p className="mt-1 italic text-slate-600">No answer given</p>
+        )}
+        {sourceText(a) && (
+          <p
+            className={`mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold ${
+              a.input_source === 'typed' ? 'bg-slate-200 text-slate-800' : 'bg-blue-100 text-blue-800'
+            }`}
+          >
+            {a.input_source !== 'typed' && <WaveIcon />}
+            {sourceText(a)}
+          </p>
         )}
         <p className="mt-1 text-sm text-slate-600">{timingText(a)}</p>
       </div>

@@ -19,8 +19,8 @@ HONEST = [
     ("I used a dictionary because I need to look up each word fast and add one to it. counts.get(w, 0) gives zero the first time so I don't get a KeyError.",
      900, 14000, "consistent", "counts.get(w, 0) gives zero the first time so I don't get a KeyError",
      "counts[w] = counts.get(w, 0) + 1", "What would happen if you wrote counts[w] += 1 without the get?"),
-    ("Then small words like the, a, is, and would show up, actually 'the' would probably be top because it's in every line.",
-     1400, 12000, "consistent", "small words like the, a, is, and would show up",
+    ("Phir chhote words jaise the, a, is bhi count honge, actually 'the' sabse top pe aayega because it's in every line.",
+     1400, 12000, "consistent", "chhote words jaise the, a, is bhi count honge",
      "if w == \"\" or len(w) < 3:", "Is skipping short words a good way to remove common words? What else could you do?"),
     ("I would change reverse=True to reverse=False in the sorted so it goes smallest first, and then ranked[:n] gives the least ones.",
      1100, 15000, "consistent", "change reverse=True to reverse=False",
@@ -44,16 +44,22 @@ WEAK = [
 ]
 
 
-def make(db, sid, name, answers):
+# How each answer was given: (input_source, transcriber, detected_language)
+HONEST_VOICE = [("spoken", "wispr", "en"), ("spoken", "wispr", "hi"), ("spoken", "wispr", "en"), ("spoken_edited", "wispr", "en")]
+WEAK_VOICE = [("typed", None, None), ("spoken", "wispr", "en"), ("spoken", "wispr", "en"), (None, None, None)]
+
+
+def make(db, sid, name, answers, voice):
     if db.get(DefenseSession, sid):
         print(f"skip {name}: exists")
         return
     s = DefenseSession(id=sid, student_name=name, submission_text=DEMO_ASSIGNMENT)
-    for i, ((qtype, qtext), a) in enumerate(zip(QUESTIONS, answers), start=1):
+    for i, ((qtype, qtext), a, (src, engine, lang)) in enumerate(zip(QUESTIONS, answers, voice), start=1):
         text, fw, total, verdict, ev_a, ev_s, fu = a
         q = Question(position=i, type=qtype, text=qtext)
         q.answer = Answer(answer_text=text, first_word_ms=fw, total_ms=total, verdict=verdict,
-                          evidence_answer=ev_a, evidence_submission=ev_s, follow_up=fu)
+                          evidence_answer=ev_a, evidence_submission=ev_s, follow_up=fu,
+                          input_source=src, transcriber=engine, detected_language=lang)
         s.questions.append(q)
     s.overall_status = overall_status([a[3] for a in answers])
     db.add(s)
@@ -64,8 +70,8 @@ def make(db, sid, name, answers):
 def main():
     init_db()
     with SessionLocal() as db:
-        make(db, HONEST_ID, "Aarav Sharma (demo)", HONEST)
-        make(db, WEAK_ID, "Riya Verma (demo)", WEAK)
+        make(db, HONEST_ID, "Aarav Sharma (demo)", HONEST, HONEST_VOICE)
+        make(db, WEAK_ID, "Riya Verma (demo)", WEAK, WEAK_VOICE)
 
 
 if __name__ == "__main__":

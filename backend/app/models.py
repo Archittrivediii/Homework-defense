@@ -54,6 +54,9 @@ class Question(Base):
         passive_deletes=True,
         uselist=False,
     )
+    transcripts: Mapped[list["Transcript"]] = relationship(
+        cascade="all, delete-orphan", passive_deletes=True, order_by="Transcript.created_at"
+    )
 
 
 class Answer(Base):
@@ -73,6 +76,27 @@ class Answer(Base):
     follow_up: Mapped[str | None] = mapped_column(Text, nullable=True)
     # Set when Gemini's evidence quote could not be found in the answer (Security tab, layer 4).
     needs_review: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    # Where the text came from: spoken (recorded in the app and transcribed by the server),
+    # spoken_edited (transcript, then noticeably edited), typed (no recording in the app).
+    input_source: Mapped[str | None] = mapped_column(String, nullable=True)
+    transcriber: Mapped[str | None] = mapped_column(String, nullable=True)  # wispr | gemini
+    detected_language: Mapped[str | None] = mapped_column(String, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
     question: Mapped[Question] = relationship(back_populates="answer")
+
+
+class Transcript(Base):
+    """Text of one in-app recording. The audio is never stored."""
+
+    __tablename__ = "transcripts"
+
+    id: Mapped[str] = mapped_column(UUID, primary_key=True, default=_uuid)
+    question_id: Mapped[str] = mapped_column(
+        UUID, ForeignKey("questions.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    engine: Mapped[str] = mapped_column(String, nullable=False)
+    text: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    detected_language: Mapped[str | None] = mapped_column(String, nullable=True)
+    audio_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

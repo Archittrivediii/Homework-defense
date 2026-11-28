@@ -1,6 +1,9 @@
 export type QuestionType = 'why_this_choice' | 'counterfactual' | 'modify' | 'other'
 export type Verdict = 'consistent' | 'partial' | 'cant_explain'
 export type OverallStatus = 'needs_conversation' | 'recommend_follow_up' | 'looks_consistent'
+export type InputSource = 'spoken' | 'spoken_edited' | 'typed'
+export type Transcriber = 'wispr' | 'gemini'
+export type VoiceLang = 'auto' | 'en' | 'hi'
 
 export interface Question {
   id: string
@@ -29,6 +32,14 @@ export interface Score {
   needs_review: boolean
 }
 
+export interface TranscribeResponse {
+  text: string
+  engine: Transcriber
+  detected_language: string | null
+  audio_ms: number
+  transcribe_ms: number
+}
+
 export interface ReportAnswer {
   question: Question
   answer_text: string | null
@@ -39,6 +50,9 @@ export interface ReportAnswer {
   evidence_from_submission: string | null
   follow_up_question: string | null
   needs_review: boolean
+  input_source: InputSource | null
+  transcriber: Transcriber | null
+  detected_language: string | null
 }
 
 export interface Report {

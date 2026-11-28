@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { Report, ReportAnswer } from '../types'
-import { DISCLAIMER, ReportView, timingText } from './ReportView'
+import { DISCLAIMER, ReportView, sourceText, timingText } from './ReportView'
 
 const ans = (over: Partial<ReportAnswer> = {}): ReportAnswer => ({
   question: { id: 'q' + Math.random(), position: 1, type: 'why_this_choice', text: 'Why counts.get?' },
@@ -13,6 +13,9 @@ const ans = (over: Partial<ReportAnswer> = {}): ReportAnswer => ({
   evidence_from_submission: 'counts.get(w, 0) + 1',
   follow_up_question: 'What if you used counts[w] += 1?',
   needs_review: false,
+  input_source: 'spoken',
+  transcriber: 'wispr',
+  detected_language: 'hi',
   ...over,
 })
 
@@ -66,14 +69,39 @@ describe('ReportView', () => {
 })
 
 describe('timingText', () => {
-  it('describes when the dictated answer appeared, not when speech started', () => {
-    expect(timingText(ans())).toBe('Answer appeared after 14 s, 16 s in total')
-    expect(timingText(ans({ first_word_ms: 2500, total_ms: 9000 }))).toBe(
+  it('spoken answers show when the student started speaking', () => {
+    expect(timingText(ans())).toBe('Started speaking after 14 s, 16 s in total')
+  })
+  it('typed answers only show when text appeared', () => {
+    expect(timingText(ans({ input_source: 'typed', first_word_ms: 2500, total_ms: 9000 }))).toBe(
       'Answer appeared after 2.5 s, 9.0 s in total',
     )
-    expect(timingText(ans({ answer_text: '', first_word_ms: null, total_ms: 30000 }))).toBe(
-      'No answer in 30 s',
-    )
+  })
+  it('handles missing answers', () => {
+    expect(timingText(ans({ answer_text: '', first_word_ms: null, total_ms: 30000 }))).toBe('No answer in 30 s')
     expect(timingText(ans({ answer_text: null }))).toBe('Not answered yet')
+  })
+})
+
+describe('voice source', () => {
+  it('names Wispr Flow and the detected language', () => {
+    expect(sourceText(ans())).toBe('Spoken, transcribed by Wispr Flow · Hindi')
+    expect(sourceText(ans({ input_source: 'spoken_edited', detected_language: 'en' }))).toBe(
+      'Spoken (Wispr Flow · English), then edited by hand',
+    )
+    expect(sourceText(ans({ transcriber: 'gemini', detected_language: null }))).toBe(
+      'Spoken, transcribed by Gemini stand-in',
+    )
+    expect(sourceText(ans({ input_source: 'typed' }))).toBe('Typed or pasted, not spoken in the app')
+  })
+
+  it('summarises how many answers were spoken', () => {
+    render(
+      <ReportView
+        report={report([ans(), ans(), ans({ input_source: 'typed' }), ans({ answer_text: '' })], 'recommend_follow_up')}
+      />,
+    )
+    expect(screen.getByText(/2 of 3 answers spoken out loud/)).toBeInTheDocument()
+    expect(screen.getByText(/1 typed or pasted/)).toBeInTheDocument()
   })
 })

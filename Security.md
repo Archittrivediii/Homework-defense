@@ -6,7 +6,7 @@ The main risks are a leaked Gemini key, prompt injection through student text, a
 
 | Threat | Control |
 | --- | --- |
-| Leaked Gemini API key or database password | Both live only in backend environment variables; `.env` is git-ignored; neither is ever sent to the browser |
+| Leaked Gemini or Wispr Flow API key, or database password | All live only in backend environment variables, hidden from logs and tracebacks; `.env` is git-ignored; neither is ever sent to the browser |
 | Reading data through the public Supabase API | RLS on every table with no policies, and no grants to `anon` or `authenticated`; the frontend never gets a Supabase key |
 | Oversized or malformed input | Pydantic limits: name 80 characters, submission 8,000, answer 1,500 |
 | Prompt injection in a submission or answer | Fencing and output checks, below |
@@ -27,7 +27,8 @@ Students control the text Gemini reads, so a student could write "ignore your in
 
 ## Privacy and data handling
 
-- Only text is stored, never audio. The student's name is the only personal detail collected.
+- Audio is recorded in the browser, sent once to Wispr Flow (or Gemini as stand-in) for transcription, and never stored. Only text is stored. The student's name is the only personal detail collected.
+- The transcribe endpoint accepts only 16 kHz mono 16-bit WAV of at most 45 seconds and 2 MB, and is rate-limited per IP.
 - Logs must not print submission text or answers.
 - `DELETE /sessions/{id}` removes a session and everything under it.
 - The Submit screen shows a short privacy note saying what is stored and why.
