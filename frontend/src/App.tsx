@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router-dom'
+import ComparePage from './pages/ComparePage'
 import DefensePage from './pages/DefensePage'
 import ReportPage from './pages/ReportPage'
 import SessionList from './pages/SessionList'
@@ -11,6 +12,7 @@ export default function App() {
       <Route path="/defense/:id" element={<DefensePage />} />
       <Route path="/report/:id" element={<ReportPage />} />
       <Route path="/sessions" element={<SessionList />} />
+      <Route path="/compare" element={<ComparePage />} />
     </Routes>
   )
 }

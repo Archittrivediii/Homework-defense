@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
-export function Layout({ children }: { children: ReactNode }) {
+export function Layout({ children, wide }: { children: ReactNode; wide?: boolean }) {
   return (
-    <div className="mx-auto flex min-h-screen max-w-2xl flex-col px-4 pb-10">
+    <div
+      className={`mx-auto flex min-h-screen flex-col px-4 pb-10 ${wide ? 'max-w-6xl' : 'max-w-2xl'}`}
+    >
       <header className="flex items-center justify-between py-4">
         <Link to="/" className="text-lg font-bold text-blue-700">
           Homework Defense

@@ -1,29 +1,65 @@
-// Phase 3: full report cards. Placeholder shows the overall status.
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
-import { api } from '../api'
-import { Layout } from '../components/Layout'
-import { StatusBadge } from '../components/VerdictBadge'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { api, ApiError } from '../api'
+import { btnSecondary, Layout } from '../components/Layout'
+import { ReportView } from '../components/ReportView'
 import type { Report } from '../types'
+
+const errMsg = (e: unknown) => (e instanceof ApiError ? e.message : 'Could not load this report.')
 
 export default function ReportPage() {
   const { id = '' } = useParams()
+  const navigate = useNavigate()
   const [report, setReport] = useState<Report | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [deleting, setDeleting] = useState(false)
+
   useEffect(() => {
-    api.getReport(id).then(setReport, (e: Error) => setError(e.message))
+    setReport(null)
+    setError(null)
+    api.getReport(id).then(setReport, (e) => setError(errMsg(e)))
   }, [id])
+
+  async function remove() {
+    if (!report || !window.confirm(`Delete ${report.student_name}'s session and all answers?`)) return
+    setDeleting(true)
+    try {
+      await api.deleteSession(id)
+      navigate('/sessions', { replace: true })
+    } catch (e) {
+      setError(errMsg(e))
+      setDeleting(false)
+    }
+  }
 
   return (
     <Layout>
-      {error && <p role="alert" className="text-red-700">{error}</p>}
+      {error && (
+        <p role="alert" className="mb-4 rounded-xl bg-red-50 p-4 text-red-700">
+          {error}
+        </p>
+      )}
+      {!report && !error && (
+        <div role="status" className="py-24 text-center text-slate-600">
+          Loading report...
+        </div>
+      )}
       {report && (
         <>
-          <h1 className="text-2xl font-bold">{report.student_name}</h1>
-          <div className="my-3"><StatusBadge status={report.overall_status} /></div>
-          <p className="rounded-xl bg-slate-50 p-4 text-slate-600">
-            This report suggests where to talk to the student. It is not proof of misconduct.
-          </p>
+          <ReportView report={report} />
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link to="/sessions" className={`${btnSecondary} inline-flex items-center`}>
+              Compare with other sessions
+            </Link>
+            <button
+              type="button"
+              onClick={remove}
+              disabled={deleting}
+              className="min-h-12 rounded-xl px-6 font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
+            >
+              Delete session
+            </button>
+          </div>
         </>
       )}
     </Layout>
