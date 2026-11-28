@@ -73,10 +73,11 @@ function Defense({ sessionId, questions, startIndex }: { sessionId: string } & L
           Question {q.position} of {questions.length}
         </p>
 
-        <div className="flex items-start gap-5">
+        {/* Phones: question first, then timer and status in a row. Wider: timer beside it. */}
+        <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-start sm:gap-5">
           <Timer remainingMs={d.remainingMs} totalMs={ANSWER_MS} running={running} />
           <div className="flex flex-col gap-2">
-            <h1 className="text-[28px] font-semibold leading-snug">{q.text}</h1>
+            <h1 className="text-2xl font-semibold leading-snug sm:text-[28px]">{q.text}</h1>
             <StatusLine phase={d.phase} />
           </div>
         </div>
@@ -105,14 +106,17 @@ function Defense({ sessionId, questions, startIndex }: { sessionId: string } & L
           focusKey={`${q.id}-${d.notice ?? ''}-${d.phase}`}
         />
 
-        <button
-          type="button"
-          onClick={d.next}
-          disabled={d.phase === 'grace'}
-          className={`${btnPrimary} w-full sm:w-auto sm:self-end`}
-        >
-          {isLast ? 'Finish' : 'Next question'}
-        </button>
+        {/* Sticky on phones so Next stays under the thumb while the keyboard or text grows. */}
+        <div className="sticky bottom-0 -mx-4 bg-white/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:flex sm:justify-end sm:bg-transparent sm:p-0">
+          <button
+            type="button"
+            onClick={d.next}
+            disabled={d.phase === 'grace'}
+            className={`${btnPrimary} w-full sm:w-auto`}
+          >
+            {isLast ? 'Finish' : 'Next question'}
+          </button>
+        </div>
 
         {prevFailed.length > 0 && (
           <div className="rounded-xl bg-red-50 p-4 text-red-700">

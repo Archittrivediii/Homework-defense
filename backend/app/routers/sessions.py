@@ -70,8 +70,20 @@ async def submit_answer(
     if q is None:
         raise HTTPException(status_code=404, detail="Question not found in this session")
 
+    if q.answer is not None and q.answer.verdict is not None:
+        # Already scored: a re-send (e.g. the response was lost) gets the stored result.
+        # An answer can't be replaced once scored, so a student can't redo a question.
+        a = q.answer
+        return ScoreOut(
+            verdict=a.verdict,
+            evidence_from_answer=a.evidence_answer or "",
+            evidence_from_submission=a.evidence_submission or "",
+            follow_up_question=a.follow_up or "",
+            needs_review=a.needs_review,
+        )
+
     text = body.answer_text.strip()
-    # Save first so the answer survives a Gemini failure; a retry upserts the same row.
+    # Save first so the answer survives a Gemini failure; a retry updates the same row.
     a = q.answer or Answer(question_id=q.id)
     a.answer_text = text
     a.first_word_ms = body.first_word_ms if text else None

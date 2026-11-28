@@ -118,17 +118,36 @@ def test_injection_text_is_fenced(client, session, llm):
 # ------------------------------------------------------------------ report
 
 
+def _new_session(client):
+    r = client.post("/sessions", json={"student_name": "B", "submission_text": DEMO_ASSIGNMENT})
+    return r.json()
+
+
 def test_status_rule_case_9(client, session, llm):
+    """4 consistent -> Looks consistent; 2 cant_explain -> Needs conversation."""
     for i in range(4):
         answer(client, session, i)
     rep = client.get(f"/sessions/{session['session_id']}/report").json()
     assert rep["overall_status"] == "looks_consistent"
 
+    other = _new_session(client)
     llm.scores = [score(verdict="cant_explain"), score(verdict="cant_explain")]
-    answer(client, session, 0)
-    answer(client, session, 1)
-    rep = client.get(f"/sessions/{session['session_id']}/report").json()
+    for i in range(4):
+        answer(client, other, i)
+    rep = client.get(f"/sessions/{other['session_id']}/report").json()
     assert rep["overall_status"] == "needs_conversation"
+
+
+def test_scored_answer_cannot_be_replaced(client, session, llm):
+    first = answer(client, session, 0, text="the dictionary gives fast lookup").json()
+    llm.scores = [score(verdict="cant_explain")]
+    calls = len(llm.calls)
+    again = answer(client, session, 0, text="a totally different better answer")
+    assert again.status_code == 200
+    assert again.json()["verdict"] == first["verdict"]
+    assert len(llm.calls) == calls  # no new Gemini call
+    rep = client.get(f"/sessions/{session['session_id']}/report").json()
+    assert rep["answers"][0]["answer_text"] == "the dictionary gives fast lookup"
 
 
 def test_status_rule_unit():
@@ -180,3 +199,28 @@ def test_postgres_url_uses_psycopg_driver():
     assert normalize_url("postgresql://u:p@h:5432/postgres").startswith("postgresql+psycopg://")
     assert normalize_url("postgres://u:p@h/db").startswith("postgresql+psycopg://")
     assert normalize_url("sqlite://") == "sqlite://"
+
+
+# ------------------------------------------------------------ not configured
+
+
+def test_without_api_key_empty_answers_still_work(client, session, monkeypatch):
+    from app.main import app
+    from app.services import gemini as g
+
+    def no_key():
+        raise RuntimeError("GEMINI_API_KEY is not set")
+
+    # Use the real dependency, with the real-client factory failing as it does without a key.
+    app.dependency_overrides.pop(g.get_gemini)
+    monkeypatch.setattr(g, "_service", None)
+    monkeypatch.setattr(g, "google_genai_llm", no_key)
+
+    empty = answer(client, session, 0, text="")
+    assert empty.status_code == 200
+    assert empty.json()["verdict"] == "cant_explain"
+
+    real = answer(client, session, 1, text="some real answer about the code")
+    assert real.status_code == 502
+    assert "not configured" in real.json()["detail"]
+    assert real.json()["retryable"] is True

@@ -20,7 +20,7 @@ export function Timer({
     <div
       role="timer"
       aria-label={`${seconds} seconds left`}
-      className="relative h-28 w-28 shrink-0"
+      className="relative h-24 w-24 shrink-0 sm:h-28 sm:w-28"
     >
       <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
         <circle cx="50" cy="50" r={R} fill="none" strokeWidth="8" className="stroke-slate-100" />
@@ -37,7 +37,7 @@ export function Timer({
         />
       </svg>
       <span
-        className={`absolute inset-0 flex items-center justify-center text-3xl font-bold tabular-nums ${
+        className={`absolute inset-0 flex items-center justify-center text-2xl font-bold tabular-nums sm:text-3xl ${
           low ? 'text-red-600' : 'text-slate-900'
         }`}
       >

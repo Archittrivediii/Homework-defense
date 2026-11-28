@@ -94,6 +94,8 @@ class GeminiService:
         """One attempt. Returns a parsed model, or raises _AttemptFailed with feedback."""
         try:
             raw = await self._llm(system, prompt, schema, temperature)
+        except GeminiError:
+            raise  # not configured: retrying cannot help
         except asyncio.TimeoutError as e:
             raise _AttemptFailed("timeout", None) from e
         except Exception as e:  # network / API errors; log the status only, never student text
@@ -285,13 +287,21 @@ def google_genai_llm() -> LLM:
 _service: GeminiService | None = None
 
 
+def _unconfigured_llm(reason: str) -> LLM:
+    async def call(*_args) -> str:
+        raise GeminiError("The AI service is not configured on the server.")
+
+    log.error("%s", reason)
+    return call
+
+
 def get_gemini() -> GeminiService:
-    """FastAPI dependency. Created lazily so the app starts without a key (seeded reports work)."""
+    """FastAPI dependency. Created lazily so the app starts without a key: seeded reports and
+    empty answers still work, and AI calls fail with a clear, retryable 502."""
     global _service
     if _service is None:
         try:
             _service = GeminiService(google_genai_llm())
         except RuntimeError as e:
-            log.error("%s", e)
-            raise GeminiError("The AI service is not configured on the server.") from e
+            _service = GeminiService(_unconfigured_llm(str(e)))
     return _service

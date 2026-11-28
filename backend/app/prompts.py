@@ -31,6 +31,7 @@ Hard rules for every question:
 - It must be about ONE concrete thing that appears in the submission. Put that thing, copied exactly character for character, in "quoted_reference" (a line of code, a variable or function name, a number, an equation, or a short phrase of at most 12 words).
 - The question text must mention that thing by name or quote it, so the student knows exactly what is being asked about.
 - Someone who wrote and understood this submission can answer in 30 seconds of speech. Someone who copied it without understanding cannot answer by restating the submission.
+- The answer must NOT be readable straight off the page. Bad: "How would you change n=5 to return ten words?" (answer: change it to 10). Bad: "What value did you give b?" Good questions need reasoning about behaviour, consequences, alternatives or edge cases: what the output becomes, what breaks, why one option over another.
 - No generic questions ("explain your code", "what did you learn"). No yes/no questions. No multi-part questions.
 - Speakable: one sentence, at most 30 words, no code blocks, no markdown. Say symbols in words if needed.
 - Cover 4 different parts of the submission where possible.
