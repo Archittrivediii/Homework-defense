@@ -4,6 +4,8 @@ Goal: show that a student who wrote the work can explain it out loud, a student 
 
 ## Setup (10 minutes before)
 
+- [ ] **Live site:** open https://homework-defense.onrender.com and https://homework-defense-api.onrender.com/health a few minutes early, to wake the free backend (first request can take 30-60 s). Or run locally with the steps below.
+
 - [ ] `backend/.env` has `GEMINI_API_KEY`, `GEMINI_MODEL`, `DATABASE_URL` and, once you have it, `WISPR_API_KEY`
 - [ ] Backend: `cd backend && .venv/bin/uvicorn app.main:app --port 8000`
 - [ ] Frontend: `cd frontend && npm run dev`, then open http://localhost:5173 in **Chrome**
@@ -41,5 +43,6 @@ Goal: show that a student who wrote the work can explain it out loud, a student 
 | --- | --- | --- | --- |
 | Automated, desktop (fake mic) | 2026-11-29 | about 60 s for the defense | Voice label wrapped; fixed |
 | Automated, phone width | 2026-11-29 | about 60 s for the defense | Code quote overflowed in Compare; fixed |
+| Automated, live Render site | 2026-11-30 | about 66 s for the defense | Nothing |
 | Human run 1 | | | |
 | Human run 2 | | | |
