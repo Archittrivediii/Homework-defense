@@ -22,14 +22,14 @@ export default function SessionList() {
 
   return (
     <Layout>
-      <h1 className="mb-1 text-2xl font-bold">Past sessions</h1>
-      <p className="mb-4 text-slate-600">Tick two sessions to compare them side by side.</p>
+      <h1 className="mb-1 display text-2xl sm:text-3xl">Past sessions</h1>
+      <p className="mb-4 text-ink-600">Tick two sessions to compare them side by side.</p>
       {error && (
         <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-700">
           {error}
         </p>
       )}
-      {rows?.length === 0 && <p className="text-slate-600">No sessions yet.</p>}
+      {rows?.length === 0 && <p className="text-ink-600">No sessions yet.</p>}
 
       <ul className="flex flex-col gap-3">
         {rows?.map((s) => (
@@ -40,7 +40,7 @@ export default function SessionList() {
                 checked={picked.includes(s.session_id)}
                 onChange={() => toggle(s.session_id)}
                 aria-label={`Compare ${s.student_name}`}
-                className="h-5 w-5 accent-blue-700"
+                className="h-5 w-5 accent-ink-950"
               />
             </label>
             <Link
@@ -49,7 +49,7 @@ export default function SessionList() {
             >
               <span>
                 <span className="block font-semibold">{s.student_name}</span>
-                <span className="text-sm text-slate-600">
+                <span className="text-sm text-ink-600">
                   {new Date(s.created_at).toLocaleString()}
                 </span>
               </span>

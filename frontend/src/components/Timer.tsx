@@ -14,7 +14,7 @@ export function Timer({
   const seconds = Math.ceil(remainingMs / 1000)
   const frac = Math.max(0, Math.min(1, remainingMs / totalMs))
   const low = running && seconds <= 5
-  const stroke = !running ? 'stroke-slate-300' : low ? 'stroke-red-600' : 'stroke-blue-700'
+  const stroke = !running ? 'stroke-slate-300' : low ? 'stroke-red-600' : 'stroke-ink-950'
 
   return (
     <div
@@ -37,8 +37,8 @@ export function Timer({
         />
       </svg>
       <span
-        className={`absolute inset-0 flex items-center justify-center text-2xl font-bold tabular-nums sm:text-3xl ${
-          low ? 'text-red-600' : 'text-slate-900'
+        className={`absolute inset-0 flex items-center justify-center text-2xl font-semibold tabular-nums tracking-tight sm:text-3xl ${
+          low ? 'text-red-600' : 'text-ink-950'
         }`}
       >
         {seconds}

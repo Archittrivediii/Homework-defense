@@ -6,11 +6,25 @@ Supabase Postgres (project `homework-defense`, Mumbai) through SQLAlchemy, with 
 
 Postgres on Supabase, reached only by the FastAPI backend. All ids are `uuid` and all timestamps are `timestamptz` (UTC). The backend tests use in-memory SQLite with the same models.
 
+### assignments
+
+Created by a teacher (a Supabase Auth user); students defend through its share code.
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | UUID | Primary key |
+| `teacher_id` | UUID | Foreign key to `auth.users.id`, delete cascades |
+| `teacher_name` | TEXT | Shown to students on the share page |
+| `title` | TEXT | 1 to 120 characters |
+| `code` | TEXT | Unique 6-character share code (no 0, O, 1 or I) |
+| `created_at` | TIMESTAMPTZ | Set on insert |
+
 ### sessions
 
 | Column | Type | Notes |
 | --- | --- | --- |
 | `id` | UUID | Primary key |
+| `assignment_id` | UUID | Foreign key to `assignments.id`, delete cascades |
 | `student_name` | TEXT | Required, 80 characters at most |
 | `submission_text` | TEXT | Required, 8,000 characters at most |
 | `overall_status` | TEXT | `needs_conversation`, `recommend_follow_up`, `looks_consistent`; empty until all 4 answers are scored; see Rules |

@@ -109,7 +109,7 @@ export function AnswerBox({
       <section
         aria-label="Answer out loud"
         className={`rounded-2xl border-2 p-4 transition-colors ${
-          recording ? 'border-red-500 bg-red-50' : 'border-blue-200 bg-blue-50/60'
+          recording ? 'border-red-500 bg-red-50' : 'border-sky-200 bg-sky-50/70'
         }`}
       >
         <div className="flex flex-col items-center gap-3 sm:flex-row sm:gap-5">
@@ -123,8 +123,8 @@ export function AnswerBox({
             disabled={disabled || busy}
             aria-pressed={recording}
             aria-label={label}
-            className={`relative flex h-24 w-24 shrink-0 touch-none select-none items-center justify-center rounded-full text-white shadow-lg transition-transform focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-blue-700 disabled:opacity-60 ${
-              recording ? 'scale-110 bg-red-600' : 'bg-blue-700 hover:bg-blue-800'
+            className={`relative flex h-24 w-24 shrink-0 touch-none select-none items-center justify-center rounded-full text-white shadow-lg transition-transform focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-ink-800 disabled:opacity-60 ${
+              recording ? 'scale-110 bg-red-600' : 'bg-ink-950 hover:bg-ink-800'
             }`}
           >
             {recording && (
@@ -142,24 +142,24 @@ export function AnswerBox({
               {label}
             </p>
             <LevelMeter level={voice.level} active={recording} />
-            <p className="flex items-start gap-1.5 text-sm text-slate-600">
+            <p className="flex items-start gap-1.5 text-sm text-ink-600">
               <WaveIcon className="mt-0.5 h-4 w-4 shrink-0" />
               <span>
                 Your voice is turned into text by{' '}
-                <strong className="text-slate-900">
+                <strong className="text-ink-950">
                   {engine === 'gemini' ? 'Gemini (stand-in for Wispr Flow)' : 'Wispr Flow'}
                 </strong>
               </span>
             </p>
           </div>
 
-          <label className="flex flex-col gap-1 text-sm text-slate-600 sm:self-start">
+          <label className="flex flex-col gap-1 text-sm text-ink-600 sm:self-start">
             Language
             <select
               value={lang}
               onChange={(e) => onLang(e.target.value as VoiceLang)}
               disabled={recording || busy}
-              className="min-h-12 rounded-xl border border-slate-300 bg-white px-3 text-slate-900"
+              className="min-h-12 rounded-xl border border-slate-200 bg-white px-3 text-ink-950"
             >
               <option value="auto">Auto (Hinglish)</option>
               <option value="en">English</option>
@@ -169,7 +169,7 @@ export function AnswerBox({
         </div>
 
         {voice.last && !voice.error && (
-          <p className="mt-3 text-center text-sm text-slate-600 sm:text-left">
+          <p className="mt-3 text-center text-sm text-ink-600 sm:text-left">
             ✓ Transcribed by {voice.last.engine === 'wispr' ? 'Wispr Flow' : 'Gemini'} in{' '}
             {(voice.last.ms / 1000).toFixed(1)} s
             {voice.last.language && ` · ${LANG_NAMES[voice.last.language] ?? voice.last.language}`}
@@ -178,14 +178,14 @@ export function AnswerBox({
         {voice.error && (
           <div
             role="alert"
-            className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-50 p-3 text-slate-900"
+            className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-50 p-3 text-ink-950"
           >
             <span>{voice.error}</span>
             {voice.canRetry && (
               <button
                 type="button"
                 onClick={voice.retry}
-                className="min-h-12 rounded-xl bg-blue-700 px-4 font-semibold text-white"
+                className="min-h-12 rounded-xl bg-ink-950 px-4 font-semibold text-white"
               >
                 Retry
               </button>
@@ -208,9 +208,9 @@ export function AnswerBox({
           disabled={disabled}
           aria-describedby="answer-hint"
           placeholder="Your spoken words appear here."
-          className="rounded-xl border border-slate-300 p-4 text-lg focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:bg-slate-50"
+          className="field py-3 text-lg disabled:bg-slate-50"
         />
-        <p id="answer-hint" className="text-sm text-slate-600">
+        <p id="answer-hint" className="text-sm text-ink-600">
           Fix a misheard word if you need to. Speak your answer; typed text is marked as typed in
           the report.
         </p>
@@ -226,7 +226,7 @@ function LevelMeter({ level, active }: { level: number; active: boolean }) {
       {bars.map((w, i) => (
         <span
           key={i}
-          className={`w-2 rounded-full transition-[height] duration-100 ${active ? 'bg-red-500' : 'bg-blue-300'}`}
+          className={`w-2 rounded-full transition-[height] duration-100 ${active ? 'bg-red-500' : 'bg-sky-300'}`}
           style={{ height: `${active ? Math.max(12, Math.min(100, level * w * 140)) : 12}%` }}
         />
       ))}

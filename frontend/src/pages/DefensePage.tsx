@@ -6,6 +6,7 @@ import { btnPrimary, btnSecondary, Layout } from '../components/Layout'
 import { Timer } from '../components/Timer'
 import { ANSWER_MS, useDefense, type SendState, type SettleFn } from '../hooks/useDefense'
 import { useVoice } from '../hooks/useVoice'
+import { useAuth } from '../auth/AuthProvider'
 import { releaseMic } from '../lib/recorder'
 import type { Question, VoiceLang } from '../types'
 
@@ -26,11 +27,11 @@ export default function DefensePage() {
 
   useEffect(() => {
     if (loaded) return
-    api.getReport(id).then(
-      (r) => {
-        const start = r.answers.findIndex((a) => a.answer_text === null)
-        if (start === -1) navigate(`/report/${id}`, { replace: true })
-        else setLoaded({ questions: r.answers.map((a) => a.question), startIndex: start })
+    api.getProgress(id).then(
+      (p) => {
+        const start = p.questions.findIndex((q) => !p.answered_question_ids.includes(q.id))
+        if (start === -1) navigate('/done', { replace: true })
+        else setLoaded({ questions: p.questions, startIndex: start })
       },
       (e: unknown) => setError(e instanceof ApiError ? e.message : 'Could not load this defense.'),
     )
@@ -38,7 +39,7 @@ export default function DefensePage() {
 
   if (error)
     return (
-      <Layout>
+      <Layout hideSignIn>
         <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-700">
           {error}
         </p>
@@ -46,7 +47,7 @@ export default function DefensePage() {
     )
   if (!loaded)
     return (
-      <Layout>
+      <Layout hideSignIn>
         <Spinner label="Loading your questions..." />
       </Layout>
     )
@@ -73,9 +74,11 @@ function Defense({ sessionId, questions, startIndex }: { sessionId: string } & L
     return () => releaseMic() // turn the mic light off when the defense ends
   }, [])
 
+  const { user } = useAuth()
   useEffect(() => {
-    if (d.allSent) navigate(`/report/${sessionId}`, { replace: true })
-  }, [d.allSent, navigate, sessionId])
+    // Students finish on a thank-you page; a signed-in teacher trying their own link sees the report.
+    if (d.allSent) navigate(user ? `/report/${sessionId}` : '/done', { replace: true })
+  }, [d.allSent, navigate, sessionId, user])
 
   if (d.phase === 'finished') return <Finishing d={d} questions={questions} />
 
@@ -85,9 +88,9 @@ function Defense({ sessionId, questions, startIndex }: { sessionId: string } & L
   const prevFailed = Object.entries(d.sends).filter(([, s]) => s.status === 'error')
 
   return (
-    <Layout>
+    <Layout hideSignIn>
       <div className="flex flex-col gap-6">
-        <p className="font-semibold text-slate-600" aria-live="polite">
+        <p className="eyebrow w-fit" aria-live="polite">
           Question {q.position} of {questions.length}
         </p>
 
@@ -110,7 +113,7 @@ function Defense({ sessionId, questions, startIndex }: { sessionId: string } & L
           <p
             role="alert"
             className={`rounded-xl p-4 text-lg font-semibold ${
-              d.phase === 'grace' ? 'bg-slate-100 text-slate-900' : 'bg-amber-50 text-slate-900'
+              d.phase === 'grace' ? 'bg-slate-100 text-ink-950' : 'bg-amber-50 text-ink-950'
             }`}
           >
             {d.notice}
@@ -152,18 +155,18 @@ function Defense({ sessionId, questions, startIndex }: { sessionId: string } & L
 }
 
 function StatusLine({ phase }: { phase: string }) {
-  if (phase === 'reading') return <p className="text-slate-600">Reading the question aloud...</p>
+  if (phase === 'reading') return <p className="text-ink-600">Reading the question aloud...</p>
   if (phase === 'listening')
     return (
-      <p className="flex items-center gap-2 font-semibold text-blue-700">
+      <p className="flex items-center gap-2 font-semibold text-sky-700">
         <span className="relative flex h-3 w-3">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-blue-400 opacity-75" />
-          <span className="relative inline-flex h-3 w-3 rounded-full bg-blue-700" />
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-400 opacity-75" />
+          <span className="relative inline-flex h-3 w-3 rounded-full bg-ink-950" />
         </span>
         Your turn: hold the mic button and answer out loud
       </p>
     )
-  if (phase === 'grace') return <p className="font-semibold text-slate-900">Time's up</p>
+  if (phase === 'grace') return <p className="font-semibold text-ink-950">Time's up</p>
   return null
 }
 
@@ -176,9 +179,9 @@ function Finishing({
 }) {
   const anyError = d.pending.some((q) => d.sends[q.id]?.status === 'error')
   return (
-    <Layout>
+    <Layout hideSignIn>
       <div className="flex flex-col gap-5">
-        <h1 className="text-2xl font-bold">
+        <h1 className="display text-2xl sm:text-3xl">
           {anyError ? 'Some answers need another try' : 'Scoring your answers...'}
         </h1>
         <ul className="flex flex-col gap-3">
@@ -193,7 +196,7 @@ function Finishing({
           ))}
         </ul>
         {!anyError && (
-          <p className="text-slate-600">Your teacher's report opens when this is done.</p>
+          <p className="text-ink-600">Your answers go to your teacher when this is done.</p>
         )}
       </div>
     </Layout>
@@ -221,7 +224,7 @@ function FinishRow({
       </span>
       {state?.status === 'done' && <span className="font-semibold text-green-700">Saved</span>}
       {(!state || state.status === 'sending') && (
-        <span className="h-6 w-6 animate-spin rounded-full border-4 border-blue-200 border-t-blue-700" aria-label="Sending" />
+        <span className="h-6 w-6 animate-spin rounded-full border-4 border-sky-200 border-t-ink-950" aria-label="Sending" />
       )}
       {state?.status === 'error' && (
         <button type="button" onClick={onRetry} className={btnPrimary}>
@@ -234,8 +237,8 @@ function FinishRow({
 
 function Spinner({ label }: { label: string }) {
   return (
-    <div role="status" className="flex flex-col items-center gap-4 py-24 text-slate-600">
-      <span className="h-10 w-10 animate-spin rounded-full border-4 border-blue-200 border-t-blue-700" />
+    <div role="status" className="flex flex-col items-center gap-4 py-24 text-ink-600">
+      <span className="h-10 w-10 animate-spin rounded-full border-4 border-sky-200 border-t-ink-950" />
       {label}
     </div>
   )

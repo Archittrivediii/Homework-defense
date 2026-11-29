@@ -1,12 +1,11 @@
-"""Create two demo sessions on the demo assignment. Safe to run twice."""
+"""Sample sessions a teacher can load into their dashboard ("Load demo data"): one student who
+explains their work by voice, one who can't. Same demo assignment as the "Load demo assignment" button."""
 
-from app.db import SessionLocal, init_db
-from app.demo import DEMO_ASSIGNMENT
-from app.models import Answer, DefenseSession, Question
-from app.status import overall_status
+from sqlalchemy.orm import Session
 
-HONEST_ID = "00000000-0000-4000-8000-000000000001"
-WEAK_ID = "00000000-0000-4000-8000-000000000002"
+from .demo import DEMO_ASSIGNMENT
+from .models import Answer, Assignment, DefenseSession, Question
+from .status import overall_status
 
 QUESTIONS = [
     ("why_this_choice", "Why did you use a dictionary called counts with counts.get(w, 0) instead of a list to store the words?"),
@@ -49,30 +48,23 @@ HONEST_VOICE = [("spoken", "wispr", "en"), ("spoken", "wispr", "hi"), ("spoken",
 WEAK_VOICE = [("typed", None, None), ("spoken", "wispr", "en"), ("spoken", "wispr", "en"), (None, None, None)]
 
 
-def make(db, sid, name, answers, voice):
-    if db.get(DefenseSession, sid):
-        print(f"skip {name}: exists")
-        return
-    s = DefenseSession(id=sid, student_name=name, submission_text=DEMO_ASSIGNMENT)
-    for i, ((qtype, qtext), a, (src, engine, lang)) in enumerate(zip(QUESTIONS, answers, voice), start=1):
-        text, fw, total, verdict, ev_a, ev_s, fu = a
-        q = Question(position=i, type=qtype, text=qtext)
-        q.answer = Answer(answer_text=text, first_word_ms=fw, total_ms=total, verdict=verdict,
-                          evidence_answer=ev_a, evidence_submission=ev_s, follow_up=fu,
-                          input_source=src, transcriber=engine, detected_language=lang)
-        s.questions.append(q)
-    s.overall_status = overall_status([a[3] for a in answers])
-    db.add(s)
-    db.commit()
-    print(f"created {name}: {s.overall_status}")
-
-
-def main():
-    init_db()
-    with SessionLocal() as db:
-        make(db, HONEST_ID, "Aarav Sharma (demo)", HONEST, HONEST_VOICE)
-        make(db, WEAK_ID, "Riya Verma (demo)", WEAK, WEAK_VOICE)
-
-
-if __name__ == "__main__":
-    main()
+def add_demo_sessions(db: Session, assignment: Assignment) -> list[DefenseSession]:
+    made = []
+    for name, answers, voice in (
+        ("Aarav Sharma (sample)", HONEST, HONEST_VOICE),
+        ("Riya Verma (sample)", WEAK, WEAK_VOICE),
+    ):
+        s = DefenseSession(student_name=name, submission_text=DEMO_ASSIGNMENT, assignment=assignment)
+        for i, ((qtype, qtext), a, (src, engine, lang)) in enumerate(zip(QUESTIONS, answers, voice), start=1):
+            text, fw, total, verdict, ev_a, ev_s, fu = a
+            q = Question(position=i, type=qtype, text=qtext)
+            q.answer = Answer(
+                answer_text=text, first_word_ms=fw, total_ms=total, verdict=verdict,
+                evidence_answer=ev_a, evidence_submission=ev_s, follow_up=fu,
+                input_source=src, transcriber=engine, detected_language=lang,
+            )
+            s.questions.append(q)
+        s.overall_status = overall_status([a[3] for a in answers])
+        db.add(s)
+        made.append(s)
+    return made

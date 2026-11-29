@@ -19,15 +19,37 @@ def _now() -> datetime:
 UUID = Uuid(as_uuid=False)
 
 
+class Assignment(Base):
+    """Owned by a teacher (a Supabase Auth user). Students defend through its share code."""
+
+    __tablename__ = "assignments"
+
+    id: Mapped[str] = mapped_column(UUID, primary_key=True, default=_uuid)
+    # References auth.users(id) in Postgres (see migrations/003); no FK here so SQLite tests work.
+    teacher_id: Mapped[str] = mapped_column(UUID, index=True, nullable=False)
+    teacher_name: Mapped[str] = mapped_column(String, nullable=False, default="")
+    title: Mapped[str] = mapped_column(String, nullable=False)
+    code: Mapped[str] = mapped_column(String, unique=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+    sessions: Mapped[list["DefenseSession"]] = relationship(
+        back_populates="assignment", cascade="all, delete-orphan", passive_deletes=True
+    )
+
+
 class DefenseSession(Base):
     __tablename__ = "sessions"
 
     id: Mapped[str] = mapped_column(UUID, primary_key=True, default=_uuid)
+    assignment_id: Mapped[str | None] = mapped_column(
+        UUID, ForeignKey("assignments.id", ondelete="CASCADE"), index=True, nullable=True
+    )
     student_name: Mapped[str] = mapped_column(String, nullable=False)
     submission_text: Mapped[str] = mapped_column(Text, nullable=False)
     overall_status: Mapped[str | None] = mapped_column(String, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
+    assignment: Mapped[Assignment | None] = relationship(back_populates="sessions")
     questions: Mapped[list["Question"]] = relationship(
         back_populates="session",
         cascade="all, delete-orphan",

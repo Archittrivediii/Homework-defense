@@ -6,14 +6,16 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from ..auth import Teacher, current_teacher
 from ..config import MAX_AUDIO_BYTES, settings
 from ..db import get_db
-from ..models import Answer, DefenseSession, Question, Transcript
+from ..models import Answer, Assignment, DefenseSession, Question, Transcript
 from ..ratelimit import RateLimiter
 from ..schemas import (
     AnswerIn,
     CreateSessionIn,
     CreateSessionOut,
+    ProgressOut,
     QuestionOut,
     ReportAnswer,
     ReportOut,
@@ -44,7 +46,16 @@ def _q_out(q: Question) -> QuestionOut:
     return QuestionOut(id=q.id, position=q.position, type=q.type, text=q.text)
 
 
+def _owned_session(db: Session, session_id: str, teacher: Teacher) -> DefenseSession:
+    """Teacher-only access. Another teacher's session looks exactly like a missing one."""
+    s = _get_session(db, session_id)
+    if s.assignment is None or s.assignment.teacher_id != teacher.id:
+        raise HTTPException(status_code=404, detail="Session not found")
+    return s
+
+
 def _get_session(db: Session, session_id: str) -> DefenseSession:
+    """Student access: the random session id itself is the student's key to their defense."""
     try:
         uuid.UUID(session_id)  # Postgres rejects non-UUIDs with an error; make that a 404
     except ValueError:
@@ -62,12 +73,19 @@ async def create_session(
     gemini: GeminiService = Depends(get_gemini),
     transcriber=Depends(get_transcriber),
 ):
+    assignment = db.scalar(select(Assignment).where(Assignment.code == body.assignment_code.upper()))
+    if assignment is None:
+        raise HTTPException(status_code=404, detail="This assignment link is not valid")
     # Warm up Wispr Flow while Gemini writes the questions, so the first answer is fast.
     task = asyncio.create_task(transcriber.warm_up())
     _background.add(task)
     task.add_done_callback(_background.discard)
     generated = await gemini.generate_questions(body.submission_text)
-    s = DefenseSession(student_name=body.student_name, submission_text=body.submission_text)
+    s = DefenseSession(
+        student_name=body.student_name,
+        submission_text=body.submission_text,
+        assignment_id=assignment.id,
+    )
     s.questions = [Question(position=g["position"], type=g["type"], text=g["text"]) for g in generated]
     db.add(s)
     db.commit()
@@ -199,9 +217,23 @@ async def submit_answer(
     )
 
 
-@router.get("/{session_id}/report", response_model=ReportOut)
-def get_report(session_id: str, db: Session = Depends(get_db)):
+@router.get("/{session_id}/progress", response_model=ProgressOut)
+def get_progress(session_id: str, db: Session = Depends(get_db)):
+    """For the student's defense screen after a reload: questions and which are answered."""
     s = _get_session(db, session_id)
+    return ProgressOut(
+        session_id=s.id,
+        assignment_title=s.assignment.title if s.assignment else None,
+        questions=[_q_out(q) for q in s.questions],
+        answered_question_ids=[q.id for q in s.questions if q.answer is not None],
+    )
+
+
+@router.get("/{session_id}/report", response_model=ReportOut)
+def get_report(
+    session_id: str, teacher: Teacher = Depends(current_teacher), db: Session = Depends(get_db)
+):
+    s = _owned_session(db, session_id, teacher)
     answers = []
     for q in s.questions:
         a = q.answer
@@ -223,6 +255,8 @@ def get_report(session_id: str, db: Session = Depends(get_db)):
         )
     return ReportOut(
         session_id=s.id,
+        assignment_id=s.assignment_id,
+        assignment_title=s.assignment.title if s.assignment else None,
         student_name=s.student_name,
         submission_text=s.submission_text,
         created_at=s.created_at,
@@ -232,22 +266,24 @@ def get_report(session_id: str, db: Session = Depends(get_db)):
 
 
 @router.get("", response_model=list[SessionSummary])
-def list_sessions(db: Session = Depends(get_db)):
-    rows = db.scalars(select(DefenseSession).order_by(DefenseSession.created_at.desc())).all()
-    return [
-        SessionSummary(
-            session_id=s.id,
-            student_name=s.student_name,
-            created_at=s.created_at,
-            overall_status=s.overall_status,
-        )
-        for s in rows
-    ]
+def list_sessions(teacher: Teacher = Depends(current_teacher), db: Session = Depends(get_db)):
+    """All of this teacher's sessions, across assignments."""
+    from .assignments import session_summary
+
+    rows = db.scalars(
+        select(DefenseSession)
+        .join(Assignment)
+        .where(Assignment.teacher_id == teacher.id)
+        .order_by(DefenseSession.created_at.desc())
+    ).all()
+    return [session_summary(s) for s in rows]
 
 
 @router.delete("/{session_id}", status_code=204)
-def delete_session(session_id: str, db: Session = Depends(get_db)):
-    s = _get_session(db, session_id)
+def delete_session(
+    session_id: str, teacher: Teacher = Depends(current_teacher), db: Session = Depends(get_db)
+):
+    s = _owned_session(db, session_id, teacher)
     db.delete(s)
     db.commit()
     return Response(status_code=204)

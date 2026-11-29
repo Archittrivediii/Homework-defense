@@ -21,6 +21,8 @@ const ans = (over: Partial<ReportAnswer> = {}): ReportAnswer => ({
 
 const report = (answers: ReportAnswer[], overall: Report['overall_status']): Report => ({
   session_id: 's1',
+  assignment_id: 'a1',
+  assignment_title: 'Word frequency',
   student_name: 'Riya',
   submission_text: 'def clean(word): ...',
   created_at: '2026-11-28T18:50:00Z',

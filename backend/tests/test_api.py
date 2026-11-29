@@ -29,7 +29,7 @@ def test_generic_questions_regenerate_once(client, llm):
     generic["questions"][0] = {"type": "why_this_choice", "quoted_reference": "your approach",
                               "text": "Why did you choose your approach?"}
     llm.questions = [generic, GOOD_QUESTIONS]
-    r = client.post("/sessions", json={"student_name": "A", "submission_text": DEMO_ASSIGNMENT})
+    r = client.post("/sessions", json={"student_name": "A", "submission_text": DEMO_ASSIGNMENT, "assignment_code": client.code})
     assert r.status_code == 200
     assert len(llm.calls) == 2
     assert "rejected" in llm.calls[1][1]
@@ -38,7 +38,7 @@ def test_generic_questions_regenerate_once(client, llm):
 
 def test_malformed_json_retries_then_502(client, llm):
     llm.questions = ["not json", "{also bad"]
-    r = client.post("/sessions", json={"student_name": "A", "submission_text": DEMO_ASSIGNMENT})
+    r = client.post("/sessions", json={"student_name": "A", "submission_text": DEMO_ASSIGNMENT, "assignment_code": client.code})
     assert r.status_code == 502
     assert r.json()["retryable"] is True
 
@@ -47,14 +47,14 @@ def test_timeout_retries_once_then_succeeds(client, llm):
     import asyncio
 
     llm.questions = [asyncio.TimeoutError(), GOOD_QUESTIONS]
-    r = client.post("/sessions", json={"student_name": "A", "submission_text": DEMO_ASSIGNMENT})
+    r = client.post("/sessions", json={"student_name": "A", "submission_text": DEMO_ASSIGNMENT, "assignment_code": client.code})
     assert r.status_code == 200
 
 
 def test_input_limits(client):
-    assert client.post("/sessions", json={"student_name": "x" * 81, "submission_text": DEMO_ASSIGNMENT}).status_code == 422
-    assert client.post("/sessions", json={"student_name": "A", "submission_text": "x" * 8001}).status_code == 422
-    assert client.post("/sessions", json={"student_name": "   ", "submission_text": DEMO_ASSIGNMENT}).status_code == 422
+    assert client.post("/sessions", json={"student_name": "x" * 81, "submission_text": DEMO_ASSIGNMENT, "assignment_code": client.code}).status_code == 422
+    assert client.post("/sessions", json={"student_name": "A", "submission_text": "x" * 8001, "assignment_code": client.code}).status_code == 422
+    assert client.post("/sessions", json={"student_name": "   ", "submission_text": DEMO_ASSIGNMENT, "assignment_code": client.code}).status_code == 422
 
 
 def test_answer_too_long(client, session):
@@ -119,7 +119,7 @@ def test_injection_text_is_fenced(client, session, llm):
 
 
 def _new_session(client):
-    r = client.post("/sessions", json={"student_name": "B", "submission_text": DEMO_ASSIGNMENT})
+    r = client.post("/sessions", json={"student_name": "B", "submission_text": DEMO_ASSIGNMENT, "assignment_code": client.code})
     return r.json()
 
 
@@ -172,7 +172,7 @@ def test_list_and_delete(client, session):
 
 
 def test_rate_limit(client):
-    body = {"student_name": "A", "submission_text": DEMO_ASSIGNMENT}
+    body = {"student_name": "A", "submission_text": DEMO_ASSIGNMENT, "assignment_code": client.code}
     codes = [client.post("/sessions", json=body).status_code
              for _ in range(settings.rate_limit_sessions_per_min + 1)]
     assert codes[-1] == 429
@@ -224,3 +224,21 @@ def test_without_api_key_empty_answers_still_work(client, session, monkeypatch):
     assert real.status_code == 502
     assert "not configured" in real.json()["detail"]
     assert real.json()["retryable"] is True
+
+
+def test_env_forgives_paste_mistakes(monkeypatch):
+    from app.config import env
+
+    for raw in ['  postgresql://u:p@h/db \n', '"postgresql://u:p@h/db"', "DATABASE_URL=postgresql://u:p@h/db", "DATABASE_URL='postgresql://u:p@h/db'"]:
+        monkeypatch.setenv("DATABASE_URL", raw)
+        assert env("DATABASE_URL") == "postgresql://u:p@h/db"
+
+
+def test_bad_database_url_has_clear_error_without_secret():
+    import pytest as _pytest
+
+    from app.db import make_engine
+
+    with _pytest.raises(RuntimeError) as e:
+        make_engine("[YOUR-CONNECTION-STRING with secretpw]")
+    assert "postgresql://" in str(e.value) and "secretpw" not in str(e.value)

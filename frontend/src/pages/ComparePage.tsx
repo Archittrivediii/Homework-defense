@@ -26,9 +26,9 @@ export default function ComparePage() {
   return (
     <Layout wide>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Compare sessions</h1>
-        <Link to="/sessions" className={`${btnSecondary} inline-flex items-center`}>
-          Back to sessions
+        <h1 className="display text-2xl sm:text-3xl">Compare sessions</h1>
+        <Link to="/dashboard" className={`${btnSecondary} inline-flex items-center`}>
+          Back to dashboard
         </Link>
       </div>
       {error && (
@@ -37,14 +37,14 @@ export default function ComparePage() {
         </p>
       )}
       {!reports && !error && (
-        <div role="status" className="py-24 text-center text-slate-600">
+        <div role="status" className="py-24 text-center text-ink-600">
           Loading reports...
         </div>
       )}
       {reports && (
         <div className="grid gap-8 lg:grid-cols-2">
           {reports.map((r) => (
-            <section key={r.session_id} className="rounded-2xl border border-slate-200 p-4">
+            <section key={r.session_id} className="card p-5">
               <ReportView report={r} />
             </section>
           ))}

@@ -1,5 +1,7 @@
 # Homework Defense
 
+**Live demo:** https://homework-defense.onrender.com (backend on Render's free plan: the first request after 15 idle minutes takes about 30-60 s to wake it up).
+
 A student submits an assignment, then defends it out loud: 4 questions generated from their own submission, 30 seconds each. The teacher gets a report saying who to follow up with. Spec: `PRD.md`, `Design.md`, `Architecture.md`, `Database.md`, `Security.md`, `Testing.md`.
 
 ## Backend (FastAPI + Supabase Postgres + Gemini)
@@ -8,7 +10,6 @@ A student submits an assignment, then defends it out loud: 4 questions generated
 cd backend
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 cp .env.example .env        # set GEMINI_API_KEY, GEMINI_MODEL and DATABASE_URL (Supabase)
-.venv/bin/python seed.py    # two demo sessions (safe to re-run)
 .venv/bin/uvicorn app.main:app --reload --port 8000
 ```
 
@@ -37,3 +38,18 @@ npm test
 ```
 
 Vite is pinned to v6 so it runs on Node 18+ (Vite 7/8 need Node >= 20.19).
+
+## Accounts
+
+Teachers sign in (Supabase Auth, email and password), create assignments and share a link like `/a/K7P2QX`. Students need no account. A new teacher can press **Load sample class** on the dashboard to get two finished demo reports.
+
+## Deployment (Render)
+
+`render.yaml` defines both services (Blueprint, branch `feature/core-defense`, auto-deploys on push):
+
+| Service | URL | Settings on its Environment page |
+| --- | --- | --- |
+| `homework-defense-api` (FastAPI, Singapore, free) | https://homework-defense-api.onrender.com | `GEMINI_API_KEY`, `DATABASE_URL` (Supabase pooler string), `FRONTEND_ORIGIN`, optional `WISPR_API_KEY` |
+| `homework-defense` (static site) | https://homework-defense.onrender.com | `VITE_API_URL` (rebuild after changing) |
+
+The deployed app uses the same Supabase database as local development, and the session list is public: keep real student data out of it.
