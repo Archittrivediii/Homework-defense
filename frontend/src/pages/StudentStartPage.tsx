@@ -47,44 +47,44 @@ export default function StudentStartPage() {
     <Layout hideSignIn>
       {badLink ? (
         <section role="alert" className="rounded-xl bg-amber-50 p-6">
-          <h1 className="text-2xl font-bold">This link doesn't work</h1>
-          <p className="mt-2 text-slate-700">
+          <h1 className="display text-2xl sm:text-3xl">This link doesn't work</h1>
+          <p className="mt-2 text-ink-800">
             Check the link or the 6-letter code with your teacher. Codes look like <strong>K7P2QX</strong>.
           </p>
         </section>
       ) : loading ? (
-        <div role="status" className="flex flex-col items-center gap-4 py-24 text-slate-600">
-          <span className="h-10 w-10 animate-spin rounded-full border-4 border-blue-200 border-t-blue-700" />
+        <div role="status" className="flex flex-col items-center gap-4 py-24 text-ink-600">
+          <span className="h-10 w-10 animate-spin rounded-full border-4 border-sky-200 border-t-ink-950" />
           Reading your assignment...
         </div>
       ) : (
         <form onSubmit={start} className="flex flex-col gap-5">
           <div>
             {assignment && (
-              <p className="mb-2 text-sm font-semibold text-blue-700">
+              <p className="eyebrow mb-3 w-fit normal-case tracking-normal">
                 {assignment.teacher_name ? `${assignment.teacher_name} · ` : ''}
                 {assignment.title}
               </p>
             )}
-            <h1 className="text-2xl font-bold">Defend your assignment, out loud</h1>
-            <p className="mt-1 text-slate-600">
+            <h1 className="display text-2xl sm:text-3xl">Defend your assignment, out loud</h1>
+            <p className="mt-1 text-ink-600">
               Paste your work, then explain it in your own voice.
             </p>
           </div>
 
-          <ol className="grid gap-3 rounded-2xl bg-blue-50 p-4 sm:grid-cols-3" aria-label="How it works">
+          <ol className="grid gap-3 rounded-2xl bg-sky-50 p-4 sm:grid-cols-3" aria-label="How it works">
             {[
               ['1', 'Paste your work', 'Code, a solution or an essay.'],
               ['2', 'Get 4 questions', 'About your own submission, 30 seconds each.'],
               ['3', 'Answer by voice', 'Hold the mic and speak. Wispr Flow turns your voice into text.'],
             ].map(([n, title, body]) => (
               <li key={n} className="flex gap-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-700 font-bold text-white">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink-950 font-bold text-white">
                   {n === '3' ? <WaveIcon /> : n}
                 </span>
                 <span>
                   <span className="block font-semibold">{title}</span>
-                  <span className="text-sm text-slate-600">{body}</span>
+                  <span className="text-sm text-ink-600">{body}</span>
                 </span>
               </li>
             ))}
@@ -97,14 +97,14 @@ export default function StudentStartPage() {
               onChange={(e) => setName(e.target.value)}
               maxLength={MAX_NAME}
               autoComplete="name"
-              className="min-h-12 rounded-xl border border-slate-300 px-4 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="field"
             />
           </label>
 
           <label className="flex flex-col gap-2">
             <span className="flex items-baseline justify-between font-semibold">
               Your assignment
-              <span className="text-sm font-normal text-slate-600">
+              <span className="text-sm font-normal text-ink-600">
                 {text.length.toLocaleString()} / {MAX_SUBMISSION.toLocaleString()}
               </span>
             </span>
@@ -115,7 +115,7 @@ export default function StudentStartPage() {
               rows={12}
               spellCheck={false}
               placeholder="Paste your code, solution or essay here"
-              className="rounded-xl border border-slate-300 p-4 font-mono text-base focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="field py-3 font-mono text-base"
             />
           </label>
 
@@ -134,7 +134,7 @@ export default function StudentStartPage() {
             </button>
           </div>
 
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-ink-600">
             Privacy: your voice is sent to Wispr Flow to be turned into text, then discarded. We store
             only your name, your assignment and the text of your answers, so your teacher can read
             the report. The browser will ask to use your microphone.

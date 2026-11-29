@@ -8,7 +8,7 @@ export function RequireTeacher({ children }: { children: ReactNode }) {
   const loc = useLocation()
   if (loading)
     return (
-      <div role="status" className="py-24 text-center text-slate-600">
+      <div role="status" className="py-24 text-center text-ink-600">
         Checking your sign-in...
       </div>
     )

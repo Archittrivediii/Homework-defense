@@ -1,9 +1,75 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+/* Design tokens: calm navy ink on soft sky blue, white cards. */
+@theme {
+  --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-ink-950: #0a1530;
+  --color-ink-900: #111f45;
+  --color-ink-800: #1b2c5c;
+  --color-ink-600: #3d4b72;
+  --color-ink-400: #7a86a6;
+  --color-mist: #eef2f7;
+  --color-cloud: #e8f1fb;
+  --color-sky-soft: #cfe2f6;
+}
 
 html {
-  font-size: 18px;
+  font-size: 16px;
+  scroll-behavior: smooth;
 }
 body {
-  @apply bg-white text-slate-900 antialiased;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  @apply bg-mist text-ink-950 antialiased;
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+}
+
+@layer components {
+  /* The whole site sits on a rounded white sheet over a misty background. */
+  .sheet {
+    @apply relative min-h-[calc(100vh-1rem)] overflow-hidden rounded-[28px] bg-white sm:min-h-[calc(100vh-1.5rem)];
+  }
+
+  /* Sky gradient with soft clouds, drawn in CSS (no images). */
+  .sky {
+    background:
+      radial-gradient(38% 30% at 12% 18%, rgb(255 255 255 / 0.85), transparent 70%),
+      radial-gradient(30% 24% at 82% 12%, rgb(255 255 255 / 0.8), transparent 70%),
+      radial-gradient(45% 30% at 60% 70%, rgb(255 255 255 / 0.7), transparent 70%),
+      radial-gradient(35% 26% at 25% 85%, rgb(255 255 255 / 0.65), transparent 70%),
+      linear-gradient(180deg, #bcd6f1 0%, #d7e7f8 45%, #eef5fc 75%, #ffffff 100%);
+  }
+  .sky-fade {
+    background: linear-gradient(180deg, #d4e5f7 0%, #e9f2fc 45%, rgb(255 255 255 / 0) 100%);
+  }
+
+  .card {
+    @apply rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgb(15_23_42/0.04),0_14px_36px_-18px_rgb(15_23_42/0.22)];
+  }
+  .card-soft {
+    @apply rounded-2xl border border-slate-200/70 bg-slate-50/70;
+  }
+
+  /* Small uppercase label with dashes either side, as a pill. */
+  .eyebrow {
+    @apply inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-600 backdrop-blur;
+  }
+  .eyebrow::before,
+  .eyebrow::after {
+    content: "";
+    @apply h-px w-3 bg-ink-400/60;
+  }
+
+  /* Left-aligned section label with a rule above it. */
+  .section-label {
+    @apply block border-t border-slate-200 pt-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-600;
+  }
+
+  .display {
+    @apply font-medium tracking-[-0.035em] text-ink-950;
+  }
+
+  .field {
+    @apply min-h-12 rounded-xl border border-slate-200 bg-white px-4 text-ink-950 placeholder:text-ink-400 focus:border-ink-800 focus:outline-none focus:ring-4 focus:ring-sky-soft;
+  }
 }

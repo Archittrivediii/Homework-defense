@@ -55,19 +55,22 @@ export function ReportView({ report }: { report: Report }) {
     <article className="flex flex-col gap-5" aria-label={`Report for ${report.student_name}`}>
       <header className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-2xl font-bold">{report.student_name}</h2>
+          <div className="flex flex-col gap-2">
+            {report.assignment_title && <span className="eyebrow w-fit">{report.assignment_title}</span>}
+            <h2 className="display text-3xl sm:text-4xl">{report.student_name}</h2>
+          </div>
           <StatusBadge status={report.overall_status} />
         </div>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-ink-600">
           {new Date(report.created_at).toLocaleString()}
           {!report.overall_status && ` · ${scored} of ${report.answers.length} answers scored`}
         </p>
         {report.overall_status && (
-          <p className="text-slate-900">{STATUS_ADVICE[report.overall_status]}</p>
+          <p className="text-ink-950">{STATUS_ADVICE[report.overall_status]}</p>
         )}
         {given.length > 0 && (
-          <p className="flex items-start gap-2 rounded-xl bg-blue-50 p-3 text-slate-900">
-            <WaveIcon className="mt-0.5 h-5 w-5 shrink-0 text-blue-700" />
+          <p className="flex items-start gap-2 rounded-xl bg-sky-50 p-3 text-ink-950">
+            <WaveIcon className="mt-0.5 h-5 w-5 shrink-0 text-sky-700" />
             <span>
               <strong>Voice:</strong> {spoken.length} of {given.length} answers spoken out loud
               {typed.length > 0 &&
@@ -75,7 +78,7 @@ export function ReportView({ report }: { report: Report }) {
             </span>
           </p>
         )}
-        <p className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-slate-600">
+        <p className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-ink-600">
           {DISCLAIMER}
         </p>
       </header>
@@ -88,7 +91,7 @@ export function ReportView({ report }: { report: Report }) {
 
       <details className="rounded-xl bg-slate-50 p-4">
         <summary className="cursor-pointer font-semibold">Show the submission</summary>
-        <pre className="mt-3 overflow-x-auto whitespace-pre-wrap font-mono text-sm text-slate-900">
+        <pre className="mt-3 overflow-x-auto whitespace-pre-wrap font-mono text-sm text-ink-950">
           {report.submission_text}
         </pre>
       </details>
@@ -98,9 +101,9 @@ export function ReportView({ report }: { report: Report }) {
 
 function AnswerCard({ a, total }: { a: ReportAnswer; total: number }) {
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4">
+    <li className="flex flex-col gap-3 card p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <span className="text-sm font-semibold text-slate-600">
+        <span className="text-sm font-semibold text-ink-600">
           Question {a.question.position} of {total} · {TYPE_LABEL[a.question.type]}
         </span>
         <VerdictBadge verdict={a.verdict} />
@@ -108,23 +111,23 @@ function AnswerCard({ a, total }: { a: ReportAnswer; total: number }) {
       <p className="text-lg font-semibold">{a.question.text}</p>
 
       <div>
-        <h3 className="text-sm font-semibold text-slate-600">Student's answer</h3>
+        <h3 className="text-sm font-semibold text-ink-600">Student's answer</h3>
         {a.answer_text ? (
           <p className="mt-1 whitespace-pre-wrap">{a.answer_text}</p>
         ) : (
-          <p className="mt-1 italic text-slate-600">No answer given</p>
+          <p className="mt-1 italic text-ink-600">No answer given</p>
         )}
         {sourceText(a) && (
           <p
             className={`mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold ${
-              a.input_source === 'typed' ? 'bg-slate-200 text-slate-800' : 'bg-blue-100 text-blue-800'
+              a.input_source === 'typed' ? 'bg-slate-200 text-ink-800' : 'bg-sky-100 text-sky-800'
             }`}
           >
             {a.input_source !== 'typed' && <WaveIcon />}
             {sourceText(a)}
           </p>
         )}
-        <p className="mt-1 text-sm text-slate-600">{timingText(a)}</p>
+        <p className="mt-1 text-sm text-ink-600">{timingText(a)}</p>
       </div>
 
       {(a.evidence_from_answer || a.evidence_from_submission) && (
@@ -139,14 +142,14 @@ function AnswerCard({ a, total }: { a: ReportAnswer; total: number }) {
       )}
 
       {a.needs_review && (
-        <p className="rounded-lg bg-amber-50 p-3 text-sm text-slate-900">
+        <p className="rounded-lg bg-amber-50 p-3 text-sm text-ink-950">
           Check this one yourself: the quoted evidence could not be matched to the student's words.
         </p>
       )}
 
       {a.follow_up_question && (
-        <div className="rounded-lg bg-blue-50 p-3">
-          <h3 className="text-sm font-semibold text-blue-700">You could ask</h3>
+        <div className="rounded-lg bg-sky-50 p-3">
+          <h3 className="text-sm font-semibold text-sky-700">You could ask</h3>
           <p className="mt-1">{a.follow_up_question}</p>
         </div>
       )}
@@ -157,7 +160,7 @@ function AnswerCard({ a, total }: { a: ReportAnswer; total: number }) {
 function Evidence({ title, text, mono }: { title: string; text: string; mono?: boolean }) {
   return (
     <figure className="rounded-lg bg-slate-50 p-3">
-      <figcaption className="text-sm font-semibold text-slate-600">{title}</figcaption>
+      <figcaption className="text-sm font-semibold text-ink-600">{title}</figcaption>
       <blockquote
         className={`mt-1 whitespace-pre-wrap [overflow-wrap:anywhere] ${mono ? 'font-mono text-sm' : ''}`}
       >

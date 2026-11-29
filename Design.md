@@ -6,16 +6,17 @@ Three screens, one calm blue-and-white look, and a defense screen that handles e
 
 Calm, high-contrast and mobile-first: large tap targets, one task per screen, and colour only where it carries meaning (verdicts).
 
-| Token | Tailwind value | Use |
+| Token | Value | Use |
 | --- | --- | --- |
-| Primary | `blue-700` | Main buttons, active timer ring |
-| Background | `white`, panels `slate-50` | Page and cards |
-| Text | `slate-900`, secondary `slate-600` | Body and hints |
-| Consistent | `green-600` | Verdict badge |
-| Partial | `amber-500` | Verdict badge |
-| Can't explain | `red-600` | Verdict badge |
-| Buttons | Minimum 48 px tall, `rounded-xl` | All actions |
-| Type | System sans-serif, 18 px body, 28 px question text | Defense screen reads from a distance |
+| Ink (primary) | `ink-950` #0a1530, hover `ink-800` | Pill buttons, headings, mic button |
+| Sky | gradient #bcd6f1 → white, soft CSS clouds | Hero, header band, final call to action |
+| Sheet | white, `rounded-[28px]`, on `mist` #eef2f7 | Every page sits on one rounded sheet |
+| Card | white, `rounded-2xl`, hairline border, soft shadow | Assignments, report cards, FAQ |
+| Eyebrow | small uppercase pill with dashes | Section and page labels |
+| Text | `ink-950` headings (medium weight, tight tracking), `ink-600` secondary | All copy |
+| Consistent / Partial / Can't explain | `green-600` / `amber-500` / `red-600` | Verdict badges, always with a word |
+| Buttons | Pills, minimum 48 px tall | All actions |
+| Type | Inter (self-hosted), 16 px body, 28 px question text | Defense screen reads from a distance |
 
 ## Screens
 

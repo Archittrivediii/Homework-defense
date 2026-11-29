@@ -42,7 +42,7 @@ export default function ReportPage() {
         </p>
       )}
       {!report && !error && (
-        <div role="status" className="py-24 text-center text-slate-600">
+        <div role="status" className="py-24 text-center text-ink-600">
           Loading report...
         </div>
       )}

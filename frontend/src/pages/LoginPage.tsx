@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
-import { btnPrimary, Logo } from '../components/Layout'
+import { btnPrimary, Logo, Shell } from '../components/Layout'
 import { supabase } from '../lib/supabase'
 
 type Mode = 'signin' | 'signup'
@@ -59,18 +59,19 @@ export default function LoginPage() {
     setBusy(false)
   }
 
-  const input =
-    'min-h-12 rounded-xl border border-slate-300 px-4 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-200'
+  const input = 'field'
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-md flex-col px-4 pb-10">
-      <header className="py-4">
+    <Shell sky="full">
+      <header className="mx-auto flex max-w-6xl items-center px-5 py-5">
         <Logo />
       </header>
-      <main className="flex flex-1 flex-col justify-center gap-6 py-6">
-        <div>
-          <h1 className="text-2xl font-bold">{mode === 'signup' ? 'Create your teacher account' : 'Teacher sign in'}</h1>
-          <p className="mt-1 text-slate-600">
+      <main className="mx-auto flex w-full max-w-md flex-col gap-6 px-5 pb-16 pt-6">
+        <div className="card flex flex-col gap-6 p-6 sm:p-8">
+        <div className="flex flex-col gap-3">
+          <span className="eyebrow w-fit">{mode === 'signup' ? 'For teachers' : 'Welcome back'}</span>
+          <h1 className="display text-2xl sm:text-3xl">{mode === 'signup' ? 'Create your teacher account' : 'Teacher sign in'}</h1>
+          <p className="mt-1 text-ink-600">
             {mode === 'signup'
               ? 'Free. Students never need an account; they use your assignment link.'
               : 'See your students’ reports and share assignment links.'}
@@ -84,7 +85,7 @@ export default function LoginPage() {
         ) : sent ? (
           <div role="status" className="rounded-xl bg-green-50 p-5">
             <p className="font-semibold">Check your email</p>
-            <p className="mt-1 text-slate-700">
+            <p className="mt-1 text-ink-800">
               We sent a confirmation link to <strong>{email}</strong>. Open it to finish creating your account.
             </p>
           </div>
@@ -123,7 +124,7 @@ export default function LoginPage() {
               </button>
             </form>
 
-            <p className="text-center text-slate-600">
+            <p className="text-center text-ink-600">
               {mode === 'signup' ? 'Already have an account?' : 'New here?'}{' '}
               <button
                 type="button"
@@ -131,17 +132,18 @@ export default function LoginPage() {
                   setMode(mode === 'signup' ? 'signin' : 'signup')
                   setError(null)
                 }}
-                className="font-semibold text-blue-700 hover:underline"
+                className="font-semibold text-sky-700 hover:underline"
               >
                 {mode === 'signup' ? 'Sign in' : 'Create an account'}
               </button>
             </p>
           </>
         )}
-        <Link to="/" className="text-center text-sm text-slate-600 hover:underline">
+        </div>
+        <Link to="/" className="text-center text-sm text-ink-600 hover:underline">
           ← Back to home
         </Link>
       </main>
-    </div>
+    </Shell>
   )
 }
