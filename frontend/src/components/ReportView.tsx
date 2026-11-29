@@ -66,8 +66,8 @@ export function ReportView({ report }: { report: Report }) {
           <p className="text-slate-900">{STATUS_ADVICE[report.overall_status]}</p>
         )}
         {given.length > 0 && (
-          <p className="flex flex-wrap items-center gap-2 rounded-xl bg-blue-50 p-3 text-slate-900">
-            <WaveIcon className="h-5 w-5 text-blue-700" />
+          <p className="flex items-start gap-2 rounded-xl bg-blue-50 p-3 text-slate-900">
+            <WaveIcon className="mt-0.5 h-5 w-5 shrink-0 text-blue-700" />
             <span>
               <strong>Voice:</strong> {spoken.length} of {given.length} answers spoken out loud
               {typed.length > 0 &&
@@ -158,7 +158,9 @@ function Evidence({ title, text, mono }: { title: string; text: string; mono?: b
   return (
     <figure className="rounded-lg bg-slate-50 p-3">
       <figcaption className="text-sm font-semibold text-slate-600">{title}</figcaption>
-      <blockquote className={`mt-1 whitespace-pre-wrap ${mono ? 'font-mono text-sm' : ''}`}>
+      <blockquote
+        className={`mt-1 whitespace-pre-wrap [overflow-wrap:anywhere] ${mono ? 'font-mono text-sm' : ''}`}
+      >
         “{text}”
       </blockquote>
     </figure>

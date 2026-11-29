@@ -142,11 +142,14 @@ export function AnswerBox({
               {label}
             </p>
             <LevelMeter level={voice.level} active={recording} />
-            <p className="flex items-center gap-1.5 text-sm text-slate-600">
-              <WaveIcon /> Your voice is turned into text by{' '}
-              <strong className="text-slate-900">
-                {engine === 'gemini' ? 'Gemini (stand-in for Wispr Flow)' : 'Wispr Flow'}
-              </strong>
+            <p className="flex items-start gap-1.5 text-sm text-slate-600">
+              <WaveIcon className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>
+                Your voice is turned into text by{' '}
+                <strong className="text-slate-900">
+                  {engine === 'gemini' ? 'Gemini (stand-in for Wispr Flow)' : 'Wispr Flow'}
+                </strong>
+              </span>
             </p>
           </div>
 
