@@ -6,6 +6,7 @@ import { btnPrimary, btnSecondary, Layout } from '../components/Layout'
 import { Timer } from '../components/Timer'
 import { ANSWER_MS, useDefense, type SendState, type SettleFn } from '../hooks/useDefense'
 import { useVoice } from '../hooks/useVoice'
+import { useAuth } from '../auth/AuthProvider'
 import { releaseMic } from '../lib/recorder'
 import type { Question, VoiceLang } from '../types'
 
@@ -26,11 +27,11 @@ export default function DefensePage() {
 
   useEffect(() => {
     if (loaded) return
-    api.getReport(id).then(
-      (r) => {
-        const start = r.answers.findIndex((a) => a.answer_text === null)
-        if (start === -1) navigate(`/report/${id}`, { replace: true })
-        else setLoaded({ questions: r.answers.map((a) => a.question), startIndex: start })
+    api.getProgress(id).then(
+      (p) => {
+        const start = p.questions.findIndex((q) => !p.answered_question_ids.includes(q.id))
+        if (start === -1) navigate('/done', { replace: true })
+        else setLoaded({ questions: p.questions, startIndex: start })
       },
       (e: unknown) => setError(e instanceof ApiError ? e.message : 'Could not load this defense.'),
     )
@@ -38,7 +39,7 @@ export default function DefensePage() {
 
   if (error)
     return (
-      <Layout>
+      <Layout hideSignIn>
         <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-700">
           {error}
         </p>
@@ -46,7 +47,7 @@ export default function DefensePage() {
     )
   if (!loaded)
     return (
-      <Layout>
+      <Layout hideSignIn>
         <Spinner label="Loading your questions..." />
       </Layout>
     )
@@ -73,9 +74,11 @@ function Defense({ sessionId, questions, startIndex }: { sessionId: string } & L
     return () => releaseMic() // turn the mic light off when the defense ends
   }, [])
 
+  const { user } = useAuth()
   useEffect(() => {
-    if (d.allSent) navigate(`/report/${sessionId}`, { replace: true })
-  }, [d.allSent, navigate, sessionId])
+    // Students finish on a thank-you page; a signed-in teacher trying their own link sees the report.
+    if (d.allSent) navigate(user ? `/report/${sessionId}` : '/done', { replace: true })
+  }, [d.allSent, navigate, sessionId, user])
 
   if (d.phase === 'finished') return <Finishing d={d} questions={questions} />
 
@@ -85,7 +88,7 @@ function Defense({ sessionId, questions, startIndex }: { sessionId: string } & L
   const prevFailed = Object.entries(d.sends).filter(([, s]) => s.status === 'error')
 
   return (
-    <Layout>
+    <Layout hideSignIn>
       <div className="flex flex-col gap-6">
         <p className="font-semibold text-slate-600" aria-live="polite">
           Question {q.position} of {questions.length}
@@ -176,7 +179,7 @@ function Finishing({
 }) {
   const anyError = d.pending.some((q) => d.sends[q.id]?.status === 'error')
   return (
-    <Layout>
+    <Layout hideSignIn>
       <div className="flex flex-col gap-5">
         <h1 className="text-2xl font-bold">
           {anyError ? 'Some answers need another try' : 'Scoring your answers...'}
@@ -193,7 +196,7 @@ function Finishing({
           ))}
         </ul>
         {!anyError && (
-          <p className="text-slate-600">Your teacher's report opens when this is done.</p>
+          <p className="text-slate-600">Your answers go to your teacher when this is done.</p>
         )}
       </div>
     </Layout>

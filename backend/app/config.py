@@ -38,6 +38,8 @@ class Settings:
     )
     wispr_timeout_s: float = float(os.getenv("WISPR_TIMEOUT_S", "15"))
     frontend_origin: str = env("FRONTEND_ORIGIN", "http://localhost:5173")
+    # Supabase Auth: teacher logins are verified against this project's public signing keys.
+    supabase_url: str = env("SUPABASE_URL", "")
     # Supabase Postgres connection string in production; SQLite file as a local fallback.
     database_url: str = field(
         default=env("DATABASE_URL", "sqlite:///./homework_defense.db"), repr=False
@@ -54,5 +56,6 @@ MAX_NAME = 80
 MAX_SUBMISSION = 8000
 MAX_ANSWER = 1500
 NUM_QUESTIONS = 4
+MAX_TITLE = 120
 MAX_AUDIO_BYTES = 2_000_000  # ~60 s of 16 kHz mono 16-bit WAV
 MAX_AUDIO_MS = 45_000  # 30 s answer + grace, with headroom

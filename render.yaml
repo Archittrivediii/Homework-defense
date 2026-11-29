@@ -22,6 +22,8 @@ services:
         value: gemini-3.5-flash-lite
       - key: GEMINI_FALLBACK_MODEL
         value: gemini-3.1-flash-lite
+      - key: SUPABASE_URL # public: teacher logins are verified against its signing keys
+        value: https://sowwoxfmssxpazcneswt.supabase.co
       - key: GEMINI_API_KEY
         sync: false
       - key: DATABASE_URL
@@ -41,3 +43,8 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
+      # Supabase Auth for teacher sign-in. The publishable key is designed to be public.
+      - key: VITE_SUPABASE_URL
+        value: https://sowwoxfmssxpazcneswt.supabase.co
+      - key: VITE_SUPABASE_PUBLISHABLE_KEY
+        value: sb_publishable_mMy1knetqjl0qTS_tOWJnQ_aqXYpLLF

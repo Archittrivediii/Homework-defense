@@ -20,6 +20,12 @@ vi.mock('../api', async (orig) => {
   }
 })
 
+// Signed-in teacher by default (sees the report at the end); tests can sign out.
+const auth = vi.hoisted(() => ({ user: { id: 't1' } as null | { id: string } }))
+vi.mock('../auth/AuthProvider', () => ({
+  useAuth: () => ({ user: auth.user, session: null, loading: false, signOut: async () => {} }),
+}))
+
 // jsdom has no microphone: a fake recorder that "records" a 2 s WAV.
 const mic = vi.hoisted(() => ({ fail: null as null | string }))
 vi.mock('../lib/recorder', async (orig) => {
@@ -58,6 +64,7 @@ function renderPage() {
       <Routes>
         <Route path="/defense/:id" element={<DefensePage />} />
         <Route path="/report/:id" element={<p>REPORT PAGE</p>} />
+        <Route path="/done" element={<p>DONE PAGE</p>} />
       </Routes>
     </MemoryRouter>,
   )
@@ -78,6 +85,7 @@ beforeEach(() => {
   submit.mockReset()
   transcribe.mockReset()
   mic.fail = null
+  auth.user = { id: 't1' }
   submit.mockResolvedValue({
     verdict: 'consistent',
     evidence_from_answer: '',
@@ -182,6 +190,18 @@ describe('DefensePage', () => {
     expect(submit.mock.calls[2][1].answer_text).toBe('first answer about counts dictionary')
     expect(screen.getByText('REPORT PAGE')).toBeInTheDocument()
   })
+})
+
+it('a student (not signed in) finishes on the thank-you page, not the report', async () => {
+  auth.user = null
+  renderPage()
+  fireEvent.change(box(), { target: { value: 'first answer about counts dictionary' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Next question' }))
+  fireEvent.change(box(), { target: { value: 'second answer about short words' } })
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Finish' }))
+  })
+  expect(screen.getByText('DONE PAGE')).toBeInTheDocument()
 })
 
 // ------------------------------------------------------------------ voice

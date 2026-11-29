@@ -27,8 +27,8 @@ export default function ComparePage() {
     <Layout wide>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Compare sessions</h1>
-        <Link to="/sessions" className={`${btnSecondary} inline-flex items-center`}>
-          Back to sessions
+        <Link to="/dashboard" className={`${btnSecondary} inline-flex items-center`}>
+          Back to dashboard
         </Link>
       </div>
       {error && (

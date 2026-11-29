@@ -25,7 +25,9 @@ export default function ReportPage() {
     setDeleting(true)
     try {
       await api.deleteSession(id)
-      navigate('/sessions', { replace: true })
+      navigate(report.assignment_id ? `/dashboard/assignments/${report.assignment_id}` : '/dashboard', {
+        replace: true,
+      })
     } catch (e) {
       setError(errMsg(e))
       setDeleting(false)
@@ -48,8 +50,11 @@ export default function ReportPage() {
         <>
           <ReportView report={report} />
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link to="/sessions" className={`${btnSecondary} inline-flex items-center`}>
-              Compare with other sessions
+            <Link
+              to={report.assignment_id ? `/dashboard/assignments/${report.assignment_id}` : '/dashboard'}
+              className={`${btnSecondary} inline-flex items-center`}
+            >
+              {report.assignment_title ? `Back to ${report.assignment_title}` : 'Back to dashboard'}
             </Link>
             <button
               type="button"

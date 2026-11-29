@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useState, type FormEvent } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 import { api, ApiError } from '../api'
 import { btnPrimary, btnSecondary, Layout } from '../components/Layout'
+import type { AssignmentPublic } from '../types'
 import { WaveIcon } from '../components/WaveIcon'
 import { DEMO_ASSIGNMENT } from '../demo'
 import { getMicStream } from '../lib/recorder'
@@ -9,15 +10,21 @@ import { getMicStream } from '../lib/recorder'
 const MAX_NAME = 80
 const MAX_SUBMISSION = 8000
 
-export default function SubmitPage() {
-  const [role, setRole] = useState<'student' | 'teacher'>('student')
+export default function StudentStartPage() {
+  const { code = '' } = useParams()
+  const [assignment, setAssignment] = useState<AssignmentPublic | null>(null)
+  const [badLink, setBadLink] = useState(false)
   const [name, setName] = useState('')
   const [text, setText] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const navigate = useNavigate()
 
-  const canStart = name.trim().length > 0 && text.trim().length >= 20 && !loading
+  useEffect(() => {
+    api.getPublicAssignment(code).then(setAssignment, () => setBadLink(true))
+  }, [code])
+
+  const canStart = !!assignment && name.trim().length > 0 && text.trim().length >= 20 && !loading
 
   async function start(e: FormEvent) {
     e.preventDefault()
@@ -28,7 +35,7 @@ export default function SubmitPage() {
     // Still start the defense if it is refused: the defense screen explains how to fix it.
     getMicStream().catch(() => {})
     try {
-      const res = await api.createSession(name.trim(), text)
+      const res = await api.createSession(code, name.trim(), text)
       navigate(`/defense/${res.session_id}`, { state: { questions: res.questions } })
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Something went wrong. Please retry.')
@@ -37,32 +44,13 @@ export default function SubmitPage() {
   }
 
   return (
-    <Layout>
-      <div role="tablist" aria-label="I am a" className="mb-6 inline-flex rounded-xl bg-slate-100 p-1">
-        {(['student', 'teacher'] as const).map((r) => (
-          <button
-            key={r}
-            role="tab"
-            aria-selected={role === r}
-            onClick={() => setRole(r)}
-            className={`min-h-12 rounded-lg px-5 font-semibold capitalize ${
-              role === r ? 'bg-white text-blue-700 shadow' : 'text-slate-600'
-            }`}
-          >
-            {r}
-          </button>
-        ))}
-      </div>
-
-      {role === 'teacher' ? (
-        <section className="rounded-xl bg-slate-50 p-6">
-          <h1 className="mb-2 text-2xl font-bold">Teacher view</h1>
-          <p className="mb-6 text-slate-600">
-            Each report suggests which students to talk to. It is not proof of misconduct.
+    <Layout hideSignIn>
+      {badLink ? (
+        <section role="alert" className="rounded-xl bg-amber-50 p-6">
+          <h1 className="text-2xl font-bold">This link doesn't work</h1>
+          <p className="mt-2 text-slate-700">
+            Check the link or the 6-letter code with your teacher. Codes look like <strong>K7P2QX</strong>.
           </p>
-          <Link to="/sessions" className={`${btnPrimary} inline-flex items-center`}>
-            See all sessions
-          </Link>
         </section>
       ) : loading ? (
         <div role="status" className="flex flex-col items-center gap-4 py-24 text-slate-600">
@@ -72,6 +60,12 @@ export default function SubmitPage() {
       ) : (
         <form onSubmit={start} className="flex flex-col gap-5">
           <div>
+            {assignment && (
+              <p className="mb-2 text-sm font-semibold text-blue-700">
+                {assignment.teacher_name ? `${assignment.teacher_name} · ` : ''}
+                {assignment.title}
+              </p>
+            )}
             <h1 className="text-2xl font-bold">Defend your assignment, out loud</h1>
             <p className="mt-1 text-slate-600">
               Paste your work, then explain it in your own voice.

@@ -183,7 +183,7 @@ def test_transcribe_failure_is_retryable(client, session, stt):
 
 
 def test_session_start_warms_up_wispr(client, stt):
-    client.post("/sessions", json={"student_name": "A", "submission_text": DEMO_ASSIGNMENT})
+    client.post("/sessions", json={"student_name": "A", "submission_text": DEMO_ASSIGNMENT, "assignment_code": client.code})
     assert stt.warmed == 1
 
 

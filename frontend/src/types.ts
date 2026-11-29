@@ -57,6 +57,8 @@ export interface ReportAnswer {
 
 export interface Report {
   session_id: string
+  assignment_id: string | null
+  assignment_title: string | null
   student_name: string
   submission_text: string
   created_at: string
@@ -69,4 +71,35 @@ export interface SessionSummary {
   student_name: string
   created_at: string
   overall_status: OverallStatus | null
+  assignment_title: string | null
+  spoken_answers: number
+  answered: number
+}
+
+export interface Progress {
+  session_id: string
+  assignment_title: string | null
+  questions: Question[]
+  answered_question_ids: string[]
+}
+
+export interface AssignmentPublic {
+  title: string
+  teacher_name: string
+}
+
+export interface AssignmentSummary {
+  id: string
+  title: string
+  code: string
+  created_at: string
+  total: number
+  needs_conversation: number
+  recommend_follow_up: number
+  looks_consistent: number
+  in_progress: number
+}
+
+export interface AssignmentDetail extends AssignmentSummary {
+  sessions: SessionSummary[]
 }

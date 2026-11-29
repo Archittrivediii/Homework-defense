@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, Field, field_validator
 
-from .config import MAX_ANSWER, MAX_NAME, MAX_SUBMISSION
+from .config import MAX_ANSWER, MAX_NAME, MAX_SUBMISSION, MAX_TITLE
 
 QuestionType = Literal["why_this_choice", "counterfactual", "modify", "other"]
 Verdict = Literal["consistent", "partial", "cant_explain"]
@@ -47,6 +47,7 @@ class GeminiScore(BaseModel):
 
 
 class CreateSessionIn(BaseModel):
+    assignment_code: str = Field(pattern=r"^[A-Za-z2-9]{6}$")
     student_name: str = Field(min_length=1, max_length=MAX_NAME)
     submission_text: str = Field(min_length=20, max_length=MAX_SUBMISSION)
 
@@ -109,8 +110,19 @@ class ReportAnswer(BaseModel):
     detected_language: str | None = None
 
 
+class ProgressOut(BaseModel):
+    """What a student needs to resume a defense after a reload. No verdicts."""
+
+    session_id: str
+    assignment_title: str | None
+    questions: list[QuestionOut]
+    answered_question_ids: list[str]
+
+
 class ReportOut(BaseModel):
     session_id: str
+    assignment_id: str | None = None
+    assignment_title: str | None = None
     student_name: str
     submission_text: str
     created_at: UtcDatetime
@@ -123,3 +135,41 @@ class SessionSummary(BaseModel):
     student_name: str
     created_at: UtcDatetime
     overall_status: OverallStatus | None
+    assignment_title: str | None = None
+    spoken_answers: int = 0
+    answered: int = 0
+
+
+class AssignmentIn(BaseModel):
+    title: str = Field(min_length=1, max_length=MAX_TITLE)
+
+    @field_validator("title")
+    @classmethod
+    def _strip(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("must not be blank")
+        return v
+
+
+class AssignmentPublic(BaseModel):
+    """Shown to students on the share link: no ids, no student data."""
+
+    title: str
+    teacher_name: str
+
+
+class AssignmentSummary(BaseModel):
+    id: str
+    title: str
+    code: str
+    created_at: UtcDatetime
+    total: int
+    needs_conversation: int
+    recommend_follow_up: int
+    looks_consistent: int
+    in_progress: int
+
+
+class AssignmentDetail(AssignmentSummary):
+    sessions: list[SessionSummary]

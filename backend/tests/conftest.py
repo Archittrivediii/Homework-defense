@@ -1,9 +1,14 @@
 import json
+import time
+from dataclasses import replace
 
+import jwt
 import pytest
+from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import sessionmaker
 
+from app import auth
 from app.db import Base, get_db, make_engine
 from app.demo import DEMO_ASSIGNMENT
 from app.main import app
@@ -81,6 +86,31 @@ def stt():
     return FakeTranscriber()
 
 
+SUPABASE_URL = "https://test-project.supabase.co"
+_SIGNING_KEY = ec.generate_private_key(ec.SECP256R1())
+TEACHER_A = "11111111-1111-4111-8111-111111111111"
+TEACHER_B = "22222222-2222-4222-8222-222222222222"
+
+
+def make_token(sub=TEACHER_A, email="asha@school.test", name="Asha Rao", exp_in=3600, key=None,
+               aud="authenticated", iss=f"{SUPABASE_URL}/auth/v1"):
+    claims = {"sub": sub, "email": email, "aud": aud, "iss": iss, "role": "authenticated",
+              "exp": int(time.time()) + exp_in, "user_metadata": {"full_name": name}}
+    return jwt.encode(claims, key or _SIGNING_KEY, algorithm="ES256", headers={"kid": "test-kid"})
+
+
+def auth_header(**kw) -> dict:
+    return {"Authorization": f"Bearer {make_token(**kw)}"}
+
+
+@pytest.fixture(autouse=True)
+def fake_supabase_auth(monkeypatch):
+    """Tokens are verified for real, against a test key instead of Supabase's JWKS."""
+    monkeypatch.setattr(auth, "settings", replace(auth.settings, supabase_url=SUPABASE_URL))
+    public = _SIGNING_KEY.public_key()
+    monkeypatch.setattr(auth.jwks, "get", lambda kid: public if kid == "test-kid" else None)
+
+
 @pytest.fixture
 def client(llm, stt):
     engine = make_engine("sqlite://")
@@ -100,14 +130,23 @@ def client(llm, stt):
     sessions_router.sessions_limiter.reset()
     sessions_router.answers_limiter.reset()
     sessions_router.transcribe_limiter.reset()
-    with TestClient(app) as c:
+    # Signed in as teacher A by default; tests pass other headers to act as someone else.
+    with TestClient(app, headers=auth_header()) as c:
+        r = c.post("/assignments", json={"title": "Word frequency"})
+        assert r.status_code == 201, r.text
+        c.code = r.json()["code"]
+        c.assignment_id = r.json()["id"]
         yield c
     app.dependency_overrides.clear()
 
 
 @pytest.fixture
 def session(client):
-    r = client.post("/sessions", json={"student_name": "Asha", "submission_text": DEMO_ASSIGNMENT})
+    r = client.post(
+        "/sessions",
+        json={"student_name": "Asha", "submission_text": DEMO_ASSIGNMENT, "assignment_code": client.code},
+        headers={"Authorization": ""},  # students are not signed in
+    )
     assert r.status_code == 200, r.text
     return r.json()
 

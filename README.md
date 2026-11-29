@@ -10,7 +10,6 @@ A student submits an assignment, then defends it out loud: 4 questions generated
 cd backend
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 cp .env.example .env        # set GEMINI_API_KEY, GEMINI_MODEL and DATABASE_URL (Supabase)
-.venv/bin/python seed.py    # two demo sessions (safe to re-run)
 .venv/bin/uvicorn app.main:app --reload --port 8000
 ```
 
@@ -39,6 +38,10 @@ npm test
 ```
 
 Vite is pinned to v6 so it runs on Node 18+ (Vite 7/8 need Node >= 20.19).
+
+## Accounts
+
+Teachers sign in (Supabase Auth: email, Google or Apple), create assignments and share a link like `/a/K7P2QX`. Students need no account. A new teacher can press **Load sample class** on the dashboard to get two finished demo reports.
 
 ## Deployment (Render)
 

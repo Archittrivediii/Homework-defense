@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 
 from .config import settings
 from .db import init_db
-from .routers import sessions
+from .routers import assignments, sessions
 from .services.gemini import GeminiError
 from .services.transcribe import TranscribeError
 
@@ -20,7 +20,7 @@ def create_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=[settings.frontend_origin],
         allow_methods=["GET", "POST", "DELETE"],
-        allow_headers=["Content-Type"],
+        allow_headers=["Content-Type", "Authorization"],
     )
 
     @app.exception_handler(GeminiError)
@@ -45,6 +45,7 @@ def create_app() -> FastAPI:
         return {"transcriber": get_transcriber().name}
 
     app.include_router(sessions.router)
+    app.include_router(assignments.router)
     init_db()
     return app
 

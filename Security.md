@@ -14,6 +14,8 @@ The main risks are a leaked Gemini key, prompt injection through student text, a
 | Cross-origin misuse | CORS allows only the frontend origin |
 | Script injection through student text | React's default escaping; no `dangerouslySetInnerHTML`; all student text is rendered as text |
 | Guessing a session link | Session ids are random UUIDs |
+| Reading another teacher's reports | Teachers sign in with Supabase Auth (email, Google or Apple). The backend verifies the access token's ES256 signature against the project's published keys, plus audience, issuer and expiry, and only returns sessions under the teacher's own assignments; anything else looks like "not found" |
+| Students seeing verdicts | Students have no account; their session id lets them answer and resume, and the progress endpoint returns no verdicts. Reports are teacher-only |
 
 ## Prompt injection
 
@@ -32,4 +34,4 @@ Students control the text Gemini reads, so a student could write "ignore your in
 - Logs must not print submission text or answers.
 - `DELETE /sessions/{id}` removes a session and everything under it.
 - The Submit screen shows a short privacy note saying what is stored and why.
-- The demo has no login, so the session list is open to anyone using the app. A real deployment needs teacher accounts and per-teacher access, and HTTPS.
+- Teachers have accounts and see only their own students. Students do not sign in: they defend through a teacher's assignment link (`/a/CODE`).
