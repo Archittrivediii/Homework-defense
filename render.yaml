@@ -1,0 +1,43 @@
+# Render Blueprint: backend API (FastAPI) + frontend (static Vite build).
+# Secrets are NOT in this file. Values marked `sync: false` are entered in the Render dashboard.
+# After the first deploy, set on the services' Environment pages (URLs get a random suffix):
+#   homework-defense-api: FRONTEND_ORIGIN = https://<frontend>.onrender.com, WISPR_API_KEY (optional)
+#   homework-defense:     VITE_API_URL    = https://<api>.onrender.com  (then redeploy the frontend)
+
+services:
+  - type: web
+    name: homework-defense-api
+    runtime: python
+    plan: free
+    region: singapore # closest Render region to the Supabase database in Mumbai
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    # --proxy-headers so the per-IP rate limit sees each visitor's IP, not Render's proxy.
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips "*"
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_FALLBACK_MODEL
+        value: gemini-3.1-flash-lite
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+
+  - type: web
+    name: homework-defense
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      # Client-side routes (/defense/..., /report/..., /compare) must load the app.
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
