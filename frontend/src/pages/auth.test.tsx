@@ -6,7 +6,6 @@ import LandingPage from './LandingPage'
 import LoginPage from './LoginPage'
 
 const sb = vi.hoisted(() => ({
-  signInWithOAuth: vi.fn(),
   signUp: vi.fn(),
   signInWithPassword: vi.fn(),
 }))
@@ -37,35 +36,14 @@ function at(path: string, el: React.ReactNode) {
 
 beforeEach(() => {
   Object.values(sb).forEach((f) => f.mockReset())
-  sb.signInWithOAuth.mockResolvedValue({ error: null })
   auth.user = null
 })
 
 describe('LoginPage', () => {
-  it('offers Google, Apple and email', () => {
+  it('offers email sign-in only', () => {
     at('/login', <LoginPage />)
-    expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Continue with Apple' })).toBeInTheDocument()
     expect(screen.getByLabelText('Email')).toBeInTheDocument()
-  })
-
-  it.each(['google', 'apple'] as const)('%s starts the provider sign-in and comes back to the app', async (p) => {
-    at('/login?next=/dashboard/assignments/x', <LoginPage />)
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: new RegExp(p, 'i') }))
-    })
-    const arg = sb.signInWithOAuth.mock.calls[0][0]
-    expect(arg.provider).toBe(p)
-    expect(arg.options.redirectTo).toContain('/login?next=%2Fdashboard%2Fassignments%2Fx')
-  })
-
-  it('explains when a provider is not switched on yet', async () => {
-    sb.signInWithOAuth.mockResolvedValue({ error: { message: 'Unsupported provider: provider is not enabled' } })
-    at('/login', <LoginPage />)
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Continue with Apple' }))
-    })
-    expect(screen.getByRole('alert')).toHaveTextContent("Apple sign-in isn't switched on yet")
+    expect(screen.queryByRole('button', { name: /google|apple/i })).not.toBeInTheDocument()
   })
 
   it('sign up with email asks to confirm the email', async () => {
@@ -93,11 +71,15 @@ describe('LoginPage', () => {
   })
 
   it('ignores redirects to other sites', async () => {
-    at('/login?next=//evil.example', <LoginPage />)
+    sb.signUp.mockResolvedValue({ data: { session: null }, error: null })
+    at('/login?mode=signup&next=//evil.example', <LoginPage />)
+    fireEvent.change(screen.getByLabelText('Your name'), { target: { value: 'A' } })
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'a@b.test' } })
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'secret123' } })
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Continue with Google' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Create account' }))
     })
-    expect(sb.signInWithOAuth.mock.calls[0][0].options.redirectTo).toContain('next=%2Fdashboard')
+    expect(sb.signUp.mock.calls[0][0].options.emailRedirectTo).toContain('next=%2Fdashboard')
   })
 })
 

@@ -5,19 +5,14 @@ import { btnPrimary, Logo } from '../components/Layout'
 import { supabase } from '../lib/supabase'
 
 type Mode = 'signin' | 'signup'
-type Provider = 'google' | 'apple'
-
-const PROVIDER_NAMES: Record<Provider, string> = { google: 'Google', apple: 'Apple' }
 
 /** Only allow redirects inside this app. */
 function safeNext(next: string | null) {
   return next && next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard'
 }
 
-function friendly(message: string, provider?: Provider): string {
+function friendly(message: string): string {
   const m = message.toLowerCase()
-  if (provider && (m.includes('not enabled') || m.includes('unsupported provider')))
-    return `${PROVIDER_NAMES[provider]} sign-in isn't switched on yet. Use email for now.`
   if (m.includes('invalid login credentials')) return 'That email and password do not match.'
   if (m.includes('email not confirmed')) return 'Please confirm your email first: open the link we sent you.'
   if (m.includes('already registered')) return 'An account with this email already exists. Sign in instead.'
@@ -43,13 +38,6 @@ export default function LoginPage() {
   }, [user, next, navigate])
 
   const redirectTo = `${window.location.origin}/login?next=${encodeURIComponent(next)}`
-
-  async function oauth(provider: Provider) {
-    if (!supabase) return
-    setError(null)
-    const { error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo } })
-    if (error) setError(friendly(error.message, provider))
-  }
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -102,27 +90,6 @@ export default function LoginPage() {
           </div>
         ) : (
           <>
-            <div className="flex flex-col gap-3">
-              {(['google', 'apple'] as const).map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  onClick={() => oauth(p)}
-                  className={`min-h-12 rounded-xl border font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-700 ${
-                    p === 'apple'
-                      ? 'border-slate-900 bg-slate-900 text-white hover:bg-slate-800'
-                      : 'border-slate-300 bg-white text-slate-900 hover:bg-slate-50'
-                  }`}
-                >
-                  Continue with {PROVIDER_NAMES[p]}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex items-center gap-3 text-sm text-slate-500">
-              <span className="h-px flex-1 bg-slate-200" /> or with email <span className="h-px flex-1 bg-slate-200" />
-            </div>
-
             <form onSubmit={submit} className="flex flex-col gap-4">
               {mode === 'signup' && (
                 <label className="flex flex-col gap-2">

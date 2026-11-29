@@ -41,7 +41,7 @@ Vite is pinned to v6 so it runs on Node 18+ (Vite 7/8 need Node >= 20.19).
 
 ## Accounts
 
-Teachers sign in (Supabase Auth: email, Google or Apple), create assignments and share a link like `/a/K7P2QX`. Students need no account. A new teacher can press **Load sample class** on the dashboard to get two finished demo reports.
+Teachers sign in (Supabase Auth, email and password), create assignments and share a link like `/a/K7P2QX`. Students need no account. A new teacher can press **Load sample class** on the dashboard to get two finished demo reports.
 
 ## Deployment (Render)
 

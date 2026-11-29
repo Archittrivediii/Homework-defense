@@ -14,7 +14,7 @@ The main risks are a leaked Gemini key, prompt injection through student text, a
 | Cross-origin misuse | CORS allows only the frontend origin |
 | Script injection through student text | React's default escaping; no `dangerouslySetInnerHTML`; all student text is rendered as text |
 | Guessing a session link | Session ids are random UUIDs |
-| Reading another teacher's reports | Teachers sign in with Supabase Auth (email, Google or Apple). The backend verifies the access token's ES256 signature against the project's published keys, plus audience, issuer and expiry, and only returns sessions under the teacher's own assignments; anything else looks like "not found" |
+| Reading another teacher's reports | Teachers sign in with Supabase Auth (email and password). The backend verifies the access token's ES256 signature against the project's published keys, plus audience, issuer and expiry, and only returns sessions under the teacher's own assignments; anything else looks like "not found" |
 | Students seeing verdicts | Students have no account; their session id lets them answer and resume, and the progress endpoint returns no verdicts. Reports are teacher-only |
 
 ## Prompt injection
