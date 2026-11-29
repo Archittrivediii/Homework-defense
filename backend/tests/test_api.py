@@ -224,3 +224,21 @@ def test_without_api_key_empty_answers_still_work(client, session, monkeypatch):
     assert real.status_code == 502
     assert "not configured" in real.json()["detail"]
     assert real.json()["retryable"] is True
+
+
+def test_env_forgives_paste_mistakes(monkeypatch):
+    from app.config import env
+
+    for raw in ['  postgresql://u:p@h/db \n', '"postgresql://u:p@h/db"', "DATABASE_URL=postgresql://u:p@h/db", "DATABASE_URL='postgresql://u:p@h/db'"]:
+        monkeypatch.setenv("DATABASE_URL", raw)
+        assert env("DATABASE_URL") == "postgresql://u:p@h/db"
+
+
+def test_bad_database_url_has_clear_error_without_secret():
+    import pytest as _pytest
+
+    from app.db import make_engine
+
+    with _pytest.raises(RuntimeError) as e:
+        make_engine("[YOUR-CONNECTION-STRING with secretpw]")
+    assert "postgresql://" in str(e.value) and "secretpw" not in str(e.value)

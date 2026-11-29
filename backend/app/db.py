@@ -22,6 +22,12 @@ def is_sqlite(url: str) -> bool:
 
 def make_engine(url: str):
     url = normalize_url(url)
+    if not (is_sqlite(url) or url.startswith("postgresql+psycopg://")):
+        # Never print the URL: it contains the database password.
+        raise RuntimeError(
+            "DATABASE_URL must be a postgresql://... connection string (Supabase pooler) "
+            "or sqlite:///...; check the value for extra text."
+        )
     kwargs: dict = {}
     if is_sqlite(url):
         kwargs["connect_args"] = {"check_same_thread": False}
