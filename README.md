@@ -4,6 +4,19 @@
 
 A student submits an assignment, then defends it out loud: 4 questions generated from their own submission, 30 seconds each. The teacher gets a report saying who to follow up with. Spec: `PRD.md`, `Design.md`, `Architecture.md`, `Database.md`, `Security.md`, `Testing.md`.
 
+## Run with Docker (one command)
+
+```bash
+docker compose up --build
+```
+
+Open **http://localhost:3000**. No keys and no `.env` file are needed to start.
+
+- **Works without keys:** the landing page, teacher sign-up and sign-in (email and password), the dashboard, creating assignments and student links, **Load sample class**, and the reports and comparison for the sample class.
+- **Needs `GEMINI_API_KEY`:** starting a new defense (question writing), scoring and voice transcription. Without the key the app shows "AI key not set". To turn AI on: `cp .env.example .env`, put your key in `GEMINI_API_KEY`, and run `docker compose up --build` again.
+- Data is stored in SQLite on the `api-data` Docker volume. The web container (nginx, port 3000) serves the app and forwards `/api` to the backend container.
+- The microphone works on `http://localhost` in Chrome or Edge.
+
 ## Backend (FastAPI + Supabase Postgres + Gemini)
 
 ```bash

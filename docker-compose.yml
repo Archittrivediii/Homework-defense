@@ -1,0 +1,46 @@
+# Start everything with one command:   docker compose up --build
+# Then open http://localhost:3000
+#
+# No keys are needed to start. Without GEMINI_API_KEY the app still runs: the landing page,
+# teacher sign-in, dashboard, sample class and reports work, and starting a new defense shows
+# "AI key not set". To enable AI, copy .env.example to .env and fill in GEMINI_API_KEY.
+
+services:
+  api:
+    build: ./backend
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      GEMINI_FALLBACK_MODEL: ${GEMINI_FALLBACK_MODEL:-gemini-3.1-flash-lite}
+      WISPR_API_KEY: ${WISPR_API_KEY:-}
+      # Public URL of the Supabase project used for teacher sign-in (not a secret).
+      SUPABASE_URL: ${SUPABASE_URL:-https://sowwoxfmssxpazcneswt.supabase.co}
+      # Local SQLite on a volume by default; set a postgresql:// URL to use Postgres.
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////data/homework_defense.db}
+      FRONTEND_ORIGIN: http://localhost:3000
+    volumes:
+      - api-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: /api
+        # Public Supabase values for teacher sign-in (the publishable key is meant to be public).
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-https://sowwoxfmssxpazcneswt.supabase.co}
+        VITE_SUPABASE_PUBLISHABLE_KEY: ${VITE_SUPABASE_PUBLISHABLE_KEY:-sb_publishable_mMy1knetqjl0qTS_tOWJnQ_aqXYpLLF}
+    ports:
+      - "3000:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  api-data:

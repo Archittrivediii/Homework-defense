@@ -204,7 +204,7 @@ class UnconfiguredTranscriber:
         return None
 
     async def transcribe(self, *_a) -> TranscriptResult:
-        raise TranscribeError("Voice transcription is not configured on the server.", 503, True)
+        raise TranscribeError("Voice key not set: transcription is not configured on the server (GEMINI_API_KEY). You can type the answer instead.", 503, True)
 
 
 _transcriber = None

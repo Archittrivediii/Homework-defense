@@ -1,0 +1,199 @@
+HOMEWORK DEFENSE · DEMO ASSIGNMENT FOR TESTING THE STUDENT AREA
+=================================================================
+
+HOW TO TEST
+-----------
+1. Sign in as the teacher: https://homework-defense.onrender.com/login
+2. On the Dashboard, under "New assignment", paste the TITLE below into
+   "Title" and the QUESTION below into "Question", then press
+   "Create and get link". Copy the student link (looks like /a/K7P2QX).
+3. Open the link in a PRIVATE / INCOGNITO window (or another browser), so you
+   are NOT signed in. That's the real student experience: at the end you
+   see "All done". (If you stay signed in as the teacher, you'll see the
+   report instead.)
+4. Type a student name, paste the STUDENT SUBMISSION below, press "Start defense".
+5. Allow the microphone. For each question: hold the mic button, answer out
+   loud, let go. Use the CHEAT SHEET to answer whatever is asked.
+6. Back in the teacher window: Dashboard > your assignment > open the
+   student's report.
+
+Tip: questions are generated fresh each time, so they won't exactly match
+the cheat sheet. Answer in your own words; that's the point.
+
+
+-----------------------------------------------------------------
+1) FOR THE TEACHER
+-----------------------------------------------------------------
+
+Assignment title (paste into "New assignment"):
+
+    Assignment 4: Class marks report
+
+Question (paste into the "Question" box; students see it, and the AI uses
+it as context when writing their 4 questions):
+
+    Write a Python program that stores the marks of a few students,
+    prints each student's average and grade, and prints the topper.
+    Grades: A for 90 and above, B for 75 and above, C for 60 and above,
+    D for 40 and above, F below 40.
+
+
+-----------------------------------------------------------------
+2) STUDENT SUBMISSION (copy everything between the lines)
+-----------------------------------------------------------------
+---------------------------- copy from here ----------------------------
+# Assignment 4: class marks report
+# prints average + grade for every student and then the topper
+
+def grade(avg):
+    if avg >= 90:
+        return "A"
+    elif avg >= 75:
+        return "B"
+    elif avg >= 60:
+        return "C"
+    elif avg >= 40:
+        return "D"
+    return "F"
+
+students = {
+    "Riya": [78, 85, 92],
+    "Kabir": [55, 61, 48],
+    "Aman": [90, 94, 88],
+    "Sneha": [35, 42, 39],
+}
+
+topper = None
+best = -1
+for name, marks in students.items():
+    avg = sum(marks) / len(marks)
+    print(name, round(avg, 1), grade(avg))
+    if avg > best:
+        best = avg
+        topper = name
+
+print("Topper:", topper, round(best, 1))
+----------------------------- copy to here -----------------------------
+
+What it prints (checked by running it):
+    Riya 85.0 B
+    Kabir 54.7 D
+    Aman 90.7 A
+    Sneha 38.7 F
+    Topper: Aman 90.7
+
+
+-----------------------------------------------------------------
+3) CHEAT SHEET: how to explain this code out loud
+-----------------------------------------------------------------
+Read this once, then answer in your own words. Short, specific answers
+score best: name the line or variable you're talking about.
+
+* Why a dictionary called students?
+  Each name is the key and the list of marks is the value, so I can loop
+  over name and marks together with students.items().
+
+* Why is the if/elif order from 90 down to 40?
+  The checks go from highest to lowest, so a student gets the first grade
+  they qualify for. If I checked >= 40 first, everyone above 40 (even 95)
+  would get a D.
+
+* Why does grade() return "F" at the end without an if?
+  If none of the conditions matched, the average is below 40, so it must be F.
+
+* Why best = -1 at the start?
+  So the first student's average is always bigger and becomes the topper.
+  Marks can't be negative, so -1 is safe. (0 would also work here.)
+
+* Why "if avg > best" and not ">="?
+  With > the FIRST student with the highest average stays the topper if two
+  students tie. With >= the LAST one would win.
+
+* Why round(avg, 1)?
+  Only to print neatly, like 54.7 instead of 54.666...; the comparison for
+  the topper still uses the exact average.
+
+* What if a student had an empty list of marks?
+  len(marks) would be 0, so sum / len divides by zero and crashes with
+  ZeroDivisionError. I'd skip that student or check "if marks" first.
+
+* How would you also print pass or fail?
+  Pass if the grade is not F: add  result = "Pass" if avg >= 40 else "Fail"
+  and print it with the grade.
+
+* How would you find the lowest scorer instead?
+  Start with best = 101 (higher than any average) and use "if avg < best".
+
+Same ideas in Hinglish (to test any-language answers):
+
+* "Order 90 se neeche isliye hai kyunki pehla matching grade milta hai.
+   Agar pehle 40 check karte toh 95 wale ko bhi D mil jaata."
+* "best ko minus one se start kiya taaki pehle student ka average hamesha
+   bada ho aur woh topper ban jaaye."
+* "Agar marks ki list empty ho toh len zero hoga, aur zero se divide karne
+   par ZeroDivisionError aayega."
+
+
+-----------------------------------------------------------------
+4) TEST THE "CHEATING" PATH (optional)
+-----------------------------------------------------------------
+
+A) Paste-a-chatbot-answer test
+   On ONE question, don't speak. Paste this into the answer box instead:
+
+   The conditional statements are evaluated in descending order of
+   thresholds to ensure that each average is mapped to the highest grade
+   for which it qualifies, thereby preventing lower thresholds from
+   capturing higher scores.
+
+   Expected in the report: that answer is marked "Typed or pasted, not
+   spoken in the app", and the voice line says e.g. "3 of 4 answers spoken".
+
+B) Vague-answer test
+   On another question, say something generic like:
+   "It is a good way to write the code and it is efficient."
+   Expected: "Can't explain" for that answer.
+
+C) "Too perfect" AI-written submission (second run, new student name)
+   Paste this instead of the student version, then answer vaguely, as
+   someone who didn't write it would:
+
+---------------------------- copy from here ----------------------------
+"""
+Class Marks Report
+
+Computes each student's mean score, assigns a letter grade according to
+the institutional grading policy, and identifies the highest performer.
+"""
+from statistics import mean
+from typing import Dict, List
+
+GRADE_BOUNDARIES = [(90, "A"), (75, "B"), (60, "C"), (40, "D")]
+
+
+def assign_grade(average: float) -> str:
+    """Return the letter grade for a given average score."""
+    return next((g for cutoff, g in GRADE_BOUNDARIES if average >= cutoff), "F")
+
+
+def generate_report(records: Dict[str, List[int]]) -> None:
+    """Print each student's average and grade, followed by the topper."""
+    averages = {name: mean(scores) for name, scores in records.items() if scores}
+    for name, avg in averages.items():
+        print(f"{name:<8}{avg:>6.1f}  {assign_grade(avg)}")
+    topper = max(averages, key=averages.get)
+    print(f"Topper: {topper} ({averages[topper]:.1f})")
+
+
+if __name__ == "__main__":
+    generate_report({
+        "Riya": [78, 85, 92],
+        "Kabir": [55, 61, 48],
+        "Aman": [90, 94, 88],
+        "Sneha": [35, 42, 39],
+    })
+----------------------------- copy to here -----------------------------
+
+   Expected: questions about next(), GRADE_BOUNDARIES or max(key=...).
+   Vague answers should end as "Needs conversation" or "Recommend follow-up".
+   Then compare the two students side by side from the assignment page.

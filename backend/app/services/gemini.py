@@ -308,7 +308,10 @@ _service: GeminiService | None = None
 
 def _unconfigured_llm(reason: str) -> LLM:
     async def call(*_args) -> str:
-        raise GeminiError("The AI service is not configured on the server.")
+        raise GeminiError(
+            "AI key not set: GEMINI_API_KEY is not configured on the server, so new "
+            "defenses can't start. The sample class on the teacher dashboard works without it."
+        )
 
     log.error("%s", reason)
     return call

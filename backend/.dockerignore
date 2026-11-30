@@ -1,0 +1,9 @@
+.env
+.env.*
+.venv
+__pycache__
+.pytest_cache
+*.db
+tests
+prompt_tests
+supabase
