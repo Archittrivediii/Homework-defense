@@ -15,7 +15,7 @@ Teachers in India cannot tell whether take-home work is the student's own. AI de
 
 | Feature | Priority | Note |
 | --- | --- | --- |
-| Paste assignment and "Load demo assignment" button | Must | Demo is a short Python word-frequency program |
+| Paste assignment | Must | Demo program for presentations: `backend/prompt_tests/submissions/honest_1_wordfreq.py` (the in-app demo button was removed) |
 | Gemini generates 4 questions specific to the submission | Must | Each quotes a line, variable or sentence |
 | Voice defense: spoken question, 30-second timer, dictation or mic | Must | Works with Wispr Flow typing into the box |
 | Per-answer scoring with evidence | Must | consistent, partial, cant\_explain |
@@ -28,7 +28,7 @@ Teachers in India cannot tell whether take-home work is the student's own. AI de
 
 ## User flow
 
-1. The student pastes an assignment, or taps "Load demo assignment", enters a name and taps Start defense.
+1. The student opens the teacher's assignment link, pastes their assignment, enters a name and taps Start defense.
 2. The backend sends the submission to Gemini, which returns 4 questions: why-this-choice, counterfactual, modify-on-the-spot, plus one more.
 3. The Defense screen shows one question at a time, reads it aloud, then starts a 30-second countdown.
 4. The student answers by voice, through a dictation tool such as Wispr Flow or the mic button. The app records time-to-first-word and total answer time.

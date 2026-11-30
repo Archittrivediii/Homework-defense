@@ -1,10 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api, ApiError } from '../api'
-import { btnPrimary, btnSecondary, Layout } from '../components/Layout'
+import { btnPrimary, Layout } from '../components/Layout'
 import type { AssignmentPublic } from '../types'
 import { WaveIcon } from '../components/WaveIcon'
-import { DEMO_ASSIGNMENT } from '../demo'
 import { getMicStream } from '../lib/recorder'
 
 const MAX_NAME = 80
@@ -127,14 +126,9 @@ export default function StudentStartPage() {
             </p>
           )}
 
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <button type="button" className={btnSecondary} onClick={() => setText(DEMO_ASSIGNMENT)}>
-              Load demo assignment
-            </button>
-            <button type="submit" className={`${btnPrimary} sm:flex-1`} disabled={!canStart}>
-              Start defense
-            </button>
-          </div>
+          <button type="submit" className={`${btnPrimary} w-full`} disabled={!canStart}>
+            Start defense
+          </button>
 
           <div className="card-soft flex flex-col gap-1 p-4 text-sm text-ink-600">
             <p className="font-semibold text-ink-950">Privacy</p>

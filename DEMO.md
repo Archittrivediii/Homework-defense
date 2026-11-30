@@ -13,14 +13,14 @@ Goal: show that a student who wrote the work can explain it out loud, a student 
 - [ ] Allow the microphone once (press Start defense on a throwaway run), then delete that session
 - [ ] Sign in as your teacher account; the dashboard has the sample class (press **Load sample class** once) and a fresh assignment whose link you'll use live
 - [ ] Browser zoom about 125% so the room can read it; close other tabs; notifications off
-- [ ] Copy `backend/prompt_tests/submissions/ai_1_palindrome.py` to the clipboard for the AI run
+- [ ] Have the demo program (`backend/prompt_tests/submissions/honest_1_wordfreq.py`) open to copy, and `backend/prompt_tests/submissions/ai_1_palindrome.py` for the AI run
 
 ## Script
 
 | Time | On screen | Say |
 | --- | --- | --- |
 | 0:00-0:20 | Submit page | "Teachers can't tell if homework is the student's own. AI detectors guess from writing style and wrongly flag honest kids. We ask the student to explain their own work, out loud, in about 3 minutes." |
-| 0:20-0:35 | Open your assignment's student link, type a name, press **Load demo assignment**, then **Start defense** | "Gemini reads this specific submission and writes 4 questions about it." |
+| 0:20-0:35 | Open your assignment's student link, type a name, paste the demo program (`backend/prompt_tests/submissions/honest_1_wordfreq.py`), then **Start defense** | "Gemini reads this specific submission and writes 4 questions about it." |
 | 0:35-1:45 | Defense screen. Answer 2-3 questions by holding the mic button | "Each question quotes the student's own code. 30 seconds, spoken. Wispr Flow turns my voice into text; even Hinglish works." Answer one in Hinglish. Point at "Transcribed by Wispr Flow in 0.4 s". |
 | 1:45-2:00 | On the last question, paste a polished answer instead of speaking, then Finish | "What if I paste an answer from ChatGPT?" |
 | 2:00-2:30 | Report opens | "The teacher sees each answer with evidence, and the voice line: 3 spoken, 1 typed or pasted. Pasting is visible, because the server only trusts text it transcribed from live audio itself. And it never says 'cheated'; it says who to talk to." |

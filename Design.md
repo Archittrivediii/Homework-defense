@@ -22,7 +22,7 @@ Calm, high-contrast and mobile-first: large tap targets, one task per screen, an
 
 | Screen | Purpose | Contents |
 | --- | --- | --- |
-| Submit | Get the work in | Student/Teacher switch, name field, large text area, "Load demo assignment" button, Start defense button |
+| Student start (`/a/CODE`) | Get the work in | Teacher's name and assignment title, how-it-works steps, name field, large text area, Start defense button, privacy note |
 | Defense | Capture a spoken answer | Question number (1 of 4), question text, circular countdown, large Hold-to-speak button with live level meter and "transcribed by Wispr Flow" label, language choice (Auto/Hinglish, English, Hindi), editable answer box, Next button |
 | Report | Show the teacher where to talk | Student name, overall status, one card per question, disclaimer, link to past sessions |
 
