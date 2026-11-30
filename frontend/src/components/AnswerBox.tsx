@@ -101,7 +101,7 @@ export function AnswerBox({
       ? 'Tap to stop'
       : 'Recording... let go when done'
     : busy
-      ? 'Transcribing with Wispr Flow...'
+      ? `Transcribing with ${engine === 'gemini' ? 'Gemini' : 'Wispr Flow'}...`
       : 'Hold to speak'
 
   return (

@@ -51,7 +51,10 @@ export default function DashboardPage() {
         <div>
           <span className="eyebrow mb-3 w-fit">Teacher dashboard</span>
           <h1 className="display text-3xl sm:text-4xl">Hi, {teacherName(user)}</h1>
-          <p className="mt-1 text-ink-600">Create an assignment, share its link, and see who to talk to.</p>
+          <p className="mt-1 text-ink-600">
+            Create an assignment, share its link, and see who to talk to. Students can answer in any
+            language; you read every answer in English.
+          </p>
         </div>
 
         <form onSubmit={create} className="flex flex-col gap-3 rounded-2xl bg-sky-50 p-4 sm:flex-row sm:items-end">

@@ -20,8 +20,10 @@ export default function StudentStartPage() {
   const [error, setError] = useState<string | null>(null)
   const navigate = useNavigate()
 
+  const [engine, setEngine] = useState<'wispr' | 'gemini' | 'none' | null>(null)
   useEffect(() => {
     api.getPublicAssignment(code).then(setAssignment, () => setBadLink(true))
+    api.getConfig().then((c) => setEngine(c.transcriber), () => setEngine(null))
   }, [code])
 
   const canStart = !!assignment && name.trim().length > 0 && text.trim().length >= 20 && !loading
@@ -134,11 +136,20 @@ export default function StudentStartPage() {
             </button>
           </div>
 
-          <p className="text-sm text-ink-600">
-            Privacy: your voice is sent to Wispr Flow to be turned into text, then discarded. We store
-            only your name, your assignment and the text of your answers, so your teacher can read
-            the report. The browser will ask to use your microphone.
-          </p>
+          <div className="card-soft flex flex-col gap-1 p-4 text-sm text-ink-600">
+            <p className="font-semibold text-ink-950">Privacy</p>
+            <p>
+              Your voice is turned into text by{' '}
+              {engine === 'gemini' ? 'Google Gemini' : 'Wispr Flow'}, then the recording is discarded.
+              Your work and answers are checked, and translated to English if needed, by Google
+              Gemini.
+            </p>
+            <p>
+              We store your name, your assignment and the text of your answers (plus the English
+              translation) so your teacher can read the report. No audio is stored. Your browser will
+              ask to use your microphone.
+            </p>
+          </div>
         </form>
       )}
     </Layout>

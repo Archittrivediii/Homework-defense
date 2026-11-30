@@ -26,7 +26,7 @@ export default function LandingPage() {
 
       {/* ---------------------------------------------------------------- hero */}
       <section className="mx-auto flex max-w-4xl flex-col items-center gap-6 px-5 pt-10 text-center sm:pt-16">
-        <span className="eyebrow">Voice-first homework checks</span>
+        <span className="eyebrow">Voice-first · Any language</span>
         <h1 className="display text-[2.15rem] leading-[1.08] sm:text-6xl">
           If they wrote it,{' '}
           <br className="hidden sm:block" />
@@ -111,7 +111,7 @@ export default function LandingPage() {
               <span className="truncate text-xs text-ink-400">homework-defense.onrender.com/a/K7P2QX</span>
             </div>
           </StepCard>
-          <StepCard n="2" title="Students answer out loud" body="Four questions about their own submission. They hold the mic and speak.">
+          <StepCard n="2" title="Students answer out loud" body="Four questions about their own submission. They hold the mic and speak, in any language.">
             <div className="card flex items-center gap-3 p-4">
               <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-500 text-white">
                 <span className="absolute inset-0 animate-ping rounded-full bg-red-400 opacity-30" />
@@ -125,7 +125,7 @@ export default function LandingPage() {
               <span className="text-sm font-semibold tabular-nums">0:18</span>
             </div>
           </StepCard>
-          <StepCard n="3" title="You see who to talk to" body="Reports with evidence, sorted so students who need a conversation come first.">
+          <StepCard n="3" title="You see who to talk to" body="Reports in English with evidence, sorted so students who need a conversation come first.">
             <div className="card flex flex-col gap-2 p-4 text-left text-sm">
               <StatusRow name="Riya V." status="Needs conversation" cls="bg-red-600 text-white" />
               <StatusRow name="Kabir S." status="Follow-up" cls="bg-amber-400 text-ink-950" />
@@ -178,6 +178,29 @@ export default function LandingPage() {
               <span className="rounded-lg bg-red-50 p-2 text-red-700">2 of 3 spoken</span>
             </div>
           </Bento>
+          <Bento
+            className="md:col-span-6"
+            title="Any language, read in English"
+            body="Students answer in Hindi, Tamil, Bengali, Telugu, Marathi or a mix. You read a faithful English translation, with their own words one click away."
+          >
+            <div className="grid gap-3 md:grid-cols-3">
+              {[
+                ['Bengali', 'bn', 'ছোট শব্দগুলোও গোনা হবে', 'Small words would also be counted'],
+                ['Marathi', 'mr', 'प्रत्येक शब्द लगेच शोधता येतो', 'Each word can be found right away'],
+                ['Hinglish', 'hi', 'get zero deta hai naye word ke liye', 'get gives zero for a new word'],
+              ].map(([name, code, original, english]) => (
+                <div key={name} className="flex flex-col gap-1.5 rounded-xl bg-white p-3 ring-1 ring-slate-200">
+                  <span className="w-fit rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-semibold text-violet-800">
+                    Translated from {name}
+                  </span>
+                  <p className="text-sm text-ink-950">“{english}”</p>
+                  <p className="text-xs text-ink-400" lang={code}>
+                    “{original}”
+                  </p>
+                </div>
+              ))}
+            </div>
+          </Bento>
         </div>
       </section>
 
@@ -212,7 +235,7 @@ export default function LandingPage() {
             icon={<span className="text-lg">≈</span>}
             title="Judged on meaning"
             body="Gemini compares the answer with the submission, not with a perfect answer."
-            points={['Grammar and accent never count', 'Evidence quoted from both', 'Never says "cheated"']}
+            points={['Grammar, accent and language never count', 'Evidence quoted from both', 'Never says "cheated"']}
           />
         </div>
       </section>
@@ -236,6 +259,15 @@ export default function LandingPage() {
           <Faq q="What if a student is just nervous?">
             Reports never say "cheated". They say who might need a conversation, with evidence, and you
             decide what happens next.
+          </Faq>
+          <Faq q="What do students need?">
+            A laptop or phone with a microphone and a browser such as Chrome or Edge. Nothing to
+            install and no account: they open your link, allow the microphone, and answer.
+          </Faq>
+          <Faq q="Which AI services does it use?">
+            Wispr Flow turns speech into text. Google Gemini writes the questions from the student's
+            work, checks each answer against it, and translates answers into English. Keys and data
+            stay on our server, never in the browser.
           </Faq>
           <Faq q="Is the students' audio stored?">
             No. The recording is turned into text and discarded. Only the text of answers is kept.
@@ -359,13 +391,16 @@ function MiniRecording() {
 }
 function MiniTranscript() {
   return (
-    <div className="flex h-full flex-col justify-between">
-      <MiniLabel>Wispr Flow</MiniLabel>
-      <p className="text-sm leading-snug text-ink-800">
-        “Phir chhote words jaise the, a, is bhi count honge, aur 'the' sabse top pe aayega.”
+    <div className="flex h-full flex-col justify-between gap-2">
+      <MiniLabel>Spoken in Tamil</MiniLabel>
+      <p className="text-sm leading-snug text-ink-800" lang="ta">
+        “சிறிய வார்த்தைகளும் எண்ணப்படும்”
+      </p>
+      <p className="rounded-lg bg-violet-50 p-2 text-xs leading-snug text-violet-900">
+        “Small words would also be counted”
       </p>
       <span className="flex items-center gap-1.5 text-[11px] font-semibold text-sky-700">
-        <WaveIcon className="h-3.5 w-3.5" /> Hindi → English
+        <WaveIcon className="h-3.5 w-3.5" /> Tamil → English
       </span>
     </div>
   )
@@ -554,7 +589,7 @@ function Footer({ ctaTo }: { ctaTo: string }) {
           <FooterCol title="Product" links={[['How it works', '#how'], ['For teachers', '#teachers'], ['Why voice', '#voice'], ['FAQ', '#faq']]} />
           <FooterCol title="Teachers" links={[['Sign in', '/login'], ['Create account', '/login?mode=signup'], ['Dashboard', '/dashboard']]} />
           <FooterCol title="Built with" links={[['Wispr Flow', '#voice'], ['Gemini', '#voice'], ['Supabase', '#faq']]} />
-          <FooterCol title="Fairness" links={[['Never says “cheated”', '#voice'], ['No audio kept', '#faq'], ['Any accent', '#faq']]} />
+          <FooterCol title="Fairness" links={[['Never says “cheated”', '#voice'], ['No audio kept', '#faq'], ['Any language', '#faq']]} />
         </div>
       </div>
       <p
