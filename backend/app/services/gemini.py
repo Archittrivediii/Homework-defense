@@ -119,14 +119,14 @@ class GeminiService:
 
     # -------------------------------------------------------------- questions
 
-    async def generate_questions(self, submission: str) -> list[dict]:
+    async def generate_questions(self, submission: str, task: str | None = None) -> list[dict]:
         feedback: str | None = None
         best: list[dict] | None = None
         for attempt in range(2):
             try:
                 out: GeminiQuestions = await self._call(
                     prompts.QUESTION_SYSTEM,
-                    prompts.question_prompt(submission, feedback),
+                    prompts.question_prompt(submission, feedback, task),
                     GeminiQuestions,
                     settings.question_temperature,
                 )

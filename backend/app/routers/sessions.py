@@ -82,7 +82,7 @@ async def create_session(
     task = asyncio.create_task(transcriber.warm_up())
     _background.add(task)
     task.add_done_callback(_background.discard)
-    generated = await gemini.generate_questions(body.submission_text)
+    generated = await gemini.generate_questions(body.submission_text, assignment.question)
     s = DefenseSession(
         student_name=body.student_name,
         submission_text=body.submission_text,
@@ -271,6 +271,7 @@ def get_report(
         session_id=s.id,
         assignment_id=s.assignment_id,
         assignment_title=s.assignment.title if s.assignment else None,
+        assignment_question=(s.assignment.question or None) if s.assignment else None,
         student_name=s.student_name,
         submission_text=s.submission_text,
         created_at=s.created_at,

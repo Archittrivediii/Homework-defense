@@ -108,8 +108,13 @@ export const api = {
   deleteSession: (sessionId: string) =>
     request<void>(`/sessions/${encodeURIComponent(sessionId)}`, { method: 'DELETE' }, 1, true),
   listAssignments: () => request<AssignmentSummary[]>('/assignments', {}, 1, true),
-  createAssignment: (title: string) =>
-    request<AssignmentSummary>('/assignments', { method: 'POST', body: JSON.stringify({ title }) }, 0, true),
+  createAssignment: (title: string, question: string) =>
+    request<AssignmentSummary>(
+      '/assignments',
+      { method: 'POST', body: JSON.stringify({ title, question }) },
+      0,
+      true,
+    ),
   loadDemo: () => request<AssignmentSummary>('/assignments/demo', { method: 'POST' }, 0, true),
   getAssignment: (id: string) =>
     request<AssignmentDetail>(`/assignments/${encodeURIComponent(id)}`, {}, 1, true),

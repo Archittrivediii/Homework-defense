@@ -91,6 +91,15 @@ export default function StudentStartPage() {
             ))}
           </ol>
 
+          {assignment?.question && (
+            <section className="card flex flex-col gap-2 p-5" aria-label="Your teacher's question">
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-600">
+                Your teacher's question
+              </h2>
+              <p className="whitespace-pre-wrap text-ink-950">{assignment.question}</p>
+            </section>
+          )}
+
           <label className="flex flex-col gap-2">
             <span className="font-semibold">Your name</span>
             <input

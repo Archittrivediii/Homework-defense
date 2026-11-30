@@ -52,6 +52,13 @@ export default function AssignmentPage() {
             <StatusCounts a={a} />
           </div>
 
+          {a.question && (
+            <section className="card-soft flex flex-col gap-2 p-5">
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-600">Question</h2>
+              <p className="whitespace-pre-wrap text-ink-950">{a.question}</p>
+            </section>
+          )}
+
           <section className="flex flex-col gap-2">
             <h2 className="font-semibold">Student link</h2>
             <ShareLink code={a.code} />

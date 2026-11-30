@@ -12,6 +12,7 @@ export default function DashboardPage() {
   const { user } = useAuth()
   const [rows, setRows] = useState<AssignmentSummary[] | null>(null)
   const [title, setTitle] = useState('')
+  const [question, setQuestion] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -25,9 +26,10 @@ export default function DashboardPage() {
     setBusy(true)
     setError(null)
     try {
-      const a = await api.createAssignment(title.trim())
+      const a = await api.createAssignment(title.trim(), question.trim())
       setRows((r) => [a, ...(r ?? [])])
       setTitle('')
+      setQuestion('')
     } catch (e) {
       setError(err(e))
     }
@@ -57,18 +59,36 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        <form onSubmit={create} className="flex flex-col gap-3 rounded-2xl bg-sky-50 p-4 sm:flex-row sm:items-end">
-          <label className="flex flex-1 flex-col gap-2">
-            <span className="font-semibold">New assignment</span>
+        <form onSubmit={create} className="card flex flex-col gap-4 p-5" aria-label="New assignment">
+          <h2 className="text-lg font-semibold">New assignment</h2>
+          <label className="flex flex-col gap-2">
+            <span className="font-semibold">Title</span>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               maxLength={120}
-              placeholder="e.g. Assignment 3: word frequency program"
+              placeholder="e.g. Assignment 4: Class marks report"
               className="field"
             />
           </label>
-          <button type="submit" disabled={busy || !title.trim()} className={btnPrimary}>
+          <label className="flex flex-col gap-2">
+            <span className="flex items-baseline justify-between font-semibold">
+              Question
+              <span className="text-sm font-normal text-ink-400">Optional · {question.length.toLocaleString()} / 4,000</span>
+            </span>
+            <textarea
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+              maxLength={4000}
+              rows={4}
+              placeholder="What should students do? e.g. Write a Python program that stores the marks of a few students, prints each student's average and grade, and prints the topper."
+              className="field py-3"
+            />
+            <span className="text-sm text-ink-600">
+              Students see this before they paste their work. It also helps the AI ask how their work meets the task.
+            </span>
+          </label>
+          <button type="submit" disabled={busy || !title.trim()} className={`${btnPrimary} self-start`}>
             Create and get link
           </button>
         </form>
@@ -104,6 +124,7 @@ export default function DashboardPage() {
                   {a.total} student{a.total === 1 ? '' : 's'}
                 </span>
               </div>
+              {a.question && <p className="line-clamp-2 text-sm text-ink-600">{a.question}</p>}
               <StatusCounts a={a} />
               <ShareLink code={a.code} />
               <Link to={`/dashboard/assignments/${a.id}`} className="font-semibold text-sky-700 hover:underline">

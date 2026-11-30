@@ -26,6 +26,7 @@ const report = (answers: ReportAnswer[], overall: Report['overall_status']): Rep
   session_id: 's1',
   assignment_id: 'a1',
   assignment_title: 'Word frequency',
+  assignment_question: 'Print the 5 most common words.',
   student_name: 'Riya',
   submission_text: 'def clean(word): ...',
   created_at: '2026-11-28T18:50:00Z',

@@ -29,6 +29,8 @@ class Assignment(Base):
     teacher_id: Mapped[str] = mapped_column(UUID, index=True, nullable=False)
     teacher_name: Mapped[str] = mapped_column(String, nullable=False, default="")
     title: Mapped[str] = mapped_column(String, nullable=False)
+    # The task the teacher set (shown to students; context for question generation).
+    question: Mapped[str] = mapped_column(Text, nullable=False, default="")
     code: Mapped[str] = mapped_column(String, unique=True, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 

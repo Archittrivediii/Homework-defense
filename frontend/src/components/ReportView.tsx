@@ -91,6 +91,13 @@ export function ReportView({ report }: { report: Report }) {
         ))}
       </ol>
 
+      {report.assignment_question && (
+        <details className="rounded-xl bg-slate-50 p-4">
+          <summary className="cursor-pointer font-semibold">Assignment question</summary>
+          <p className="mt-3 whitespace-pre-wrap text-ink-800">{report.assignment_question}</p>
+        </details>
+      )}
+
       <details className="rounded-xl bg-slate-50 p-4">
         <summary className="cursor-pointer font-semibold">Show the submission</summary>
         <pre className="mt-3 overflow-x-auto whitespace-pre-wrap font-mono text-sm text-ink-950">

@@ -50,6 +50,7 @@ def _summary(a: Assignment) -> dict:
     return dict(
         id=a.id,
         title=a.title,
+        question=a.question or "",
         code=a.code,
         created_at=a.created_at,
         total=len(statuses),
@@ -77,7 +78,7 @@ def public_assignment(code: str, db: Session = Depends(get_db)):
     a = db.scalar(select(Assignment).where(Assignment.code == code.upper()))
     if a is None:
         raise HTTPException(status_code=404, detail="This assignment link is not valid")
-    return AssignmentPublic(title=a.title, teacher_name=a.teacher_name)
+    return AssignmentPublic(title=a.title, question=a.question or "", teacher_name=a.teacher_name)
 
 
 @router.get("", response_model=list[AssignmentSummary])
@@ -94,7 +95,13 @@ def list_assignments(teacher: Teacher = Depends(current_teacher), db: Session = 
 def create_assignment(
     body: AssignmentIn, teacher: Teacher = Depends(current_teacher), db: Session = Depends(get_db)
 ):
-    a = Assignment(teacher_id=teacher.id, teacher_name=teacher.name, title=body.title, code=new_code(db))
+    a = Assignment(
+        teacher_id=teacher.id,
+        teacher_name=teacher.name,
+        title=body.title,
+        question=body.question,
+        code=new_code(db),
+    )
     db.add(a)
     db.commit()
     return AssignmentSummary(**_summary(a))
@@ -107,6 +114,10 @@ def load_demo(teacher: Teacher = Depends(current_teacher), db: Session = Depends
         teacher_id=teacher.id,
         teacher_name=teacher.name,
         title="Sample: word frequency program",
+        question=(
+            "Write a Python program that reads a text file and prints the 5 most common words "
+            "with their counts. Ignore punctuation and capital letters."
+        ),
         code=new_code(db),
     )
     db.add(a)

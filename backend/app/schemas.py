@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, Field, field_validator
 
-from .config import MAX_ANSWER, MAX_NAME, MAX_SUBMISSION, MAX_TITLE
+from .config import MAX_ANSWER, MAX_ASSIGNMENT_QUESTION, MAX_NAME, MAX_SUBMISSION, MAX_TITLE
 
 QuestionType = Literal["why_this_choice", "counterfactual", "modify", "other"]
 Verdict = Literal["consistent", "partial", "cant_explain"]
@@ -133,6 +133,7 @@ class ReportOut(BaseModel):
     session_id: str
     assignment_id: str | None = None
     assignment_title: str | None = None
+    assignment_question: str | None = None
     student_name: str
     submission_text: str
     created_at: UtcDatetime
@@ -152,6 +153,7 @@ class SessionSummary(BaseModel):
 
 class AssignmentIn(BaseModel):
     title: str = Field(min_length=1, max_length=MAX_TITLE)
+    question: str = Field(default="", max_length=MAX_ASSIGNMENT_QUESTION)
 
     @field_validator("title")
     @classmethod
@@ -161,17 +163,24 @@ class AssignmentIn(BaseModel):
             raise ValueError("must not be blank")
         return v
 
+    @field_validator("question")
+    @classmethod
+    def _strip_question(cls, v: str) -> str:
+        return v.strip()
+
 
 class AssignmentPublic(BaseModel):
     """Shown to students on the share link: no ids, no student data."""
 
     title: str
+    question: str = ""
     teacher_name: str
 
 
 class AssignmentSummary(BaseModel):
     id: str
     title: str
+    question: str = ""
     code: str
     created_at: UtcDatetime
     total: int

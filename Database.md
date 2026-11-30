@@ -16,6 +16,7 @@ Created by a teacher (a Supabase Auth user); students defend through its share c
 | `teacher_id` | UUID | Foreign key to `auth.users.id`, delete cascades |
 | `teacher_name` | TEXT | Shown to students on the share page |
 | `title` | TEXT | 1 to 120 characters |
+| `question` | TEXT | The task the teacher set, up to 4,000 characters; may be empty. Shown to students and given to Gemini as context when writing defense questions |
 | `code` | TEXT | Unique 6-character share code (no 0, O, 1 or I) |
 | `created_at` | TIMESTAMPTZ | Set on insert |
 

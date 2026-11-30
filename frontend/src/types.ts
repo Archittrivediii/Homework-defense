@@ -64,6 +64,7 @@ export interface Report {
   session_id: string
   assignment_id: string | null
   assignment_title: string | null
+  assignment_question: string | null
   student_name: string
   submission_text: string
   created_at: string
@@ -90,12 +91,15 @@ export interface Progress {
 
 export interface AssignmentPublic {
   title: string
+  /** The task the teacher set; may be empty. */
+  question: string
   teacher_name: string
 }
 
 export interface AssignmentSummary {
   id: string
   title: string
+  question: string
   code: string
   created_at: string
   total: number
