@@ -48,6 +48,15 @@ HONEST_VOICE = [("spoken", "wispr", "en"), ("spoken", "wispr", "hi"), ("spoken",
 WEAK_VOICE = [("typed", None, None), ("spoken", "wispr", "en"), ("spoken", "wispr", "en"), (None, None, None)]
 
 
+# English translations shown to the teacher for non-English sample answers.
+TRANSLATIONS = {
+    HONEST[1][0]: (
+        "Then small words like the, a, is would also be counted; actually 'the' would come out on top because it's in every line.",
+        "small words like the, a, is would also be counted",
+    ),
+}
+
+
 def add_demo_sessions(db: Session, assignment: Assignment) -> list[DefenseSession]:
     made = []
     for name, answers, voice in (
@@ -58,10 +67,13 @@ def add_demo_sessions(db: Session, assignment: Assignment) -> list[DefenseSessio
         for i, ((qtype, qtext), a, (src, engine, lang)) in enumerate(zip(QUESTIONS, answers, voice), start=1):
             text, fw, total, verdict, ev_a, ev_s, fu = a
             q = Question(position=i, type=qtype, text=qtext)
+            text_en, ev_en = TRANSLATIONS.get(text, (text, ev_a))
             q.answer = Answer(
                 answer_text=text, first_word_ms=fw, total_ms=total, verdict=verdict,
                 evidence_answer=ev_a, evidence_submission=ev_s, follow_up=fu,
                 input_source=src, transcriber=engine, detected_language=lang,
+                answer_language=lang or ("en" if text else None),
+                answer_text_en=text_en if text else None, evidence_answer_en=ev_en if text else None,
             )
             s.questions.append(q)
         s.overall_status = overall_status([a[3] for a in answers])

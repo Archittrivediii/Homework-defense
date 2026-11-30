@@ -103,6 +103,10 @@ class Answer(Base):
     input_source: Mapped[str | None] = mapped_column(String, nullable=True)
     transcriber: Mapped[str | None] = mapped_column(String, nullable=True)  # wispr | gemini
     detected_language: Mapped[str | None] = mapped_column(String, nullable=True)
+    # Language the student answered in, and the English translation shown to the teacher.
+    answer_language: Mapped[str | None] = mapped_column(String, nullable=True)
+    answer_text_en: Mapped[str | None] = mapped_column(Text, nullable=True)
+    evidence_answer_en: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
     question: Mapped[Question] = relationship(back_populates="answer")

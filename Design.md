@@ -45,7 +45,7 @@ The report card for each question shows the question, the student's answer, a ve
 
 ## Voice, language and accessibility
 
-- Voice answers can be English, Hindi or Hinglish: Auto lets Wispr detect the language; English or Hindi forces it.
+- Voice answers can be in any language or a mix: the picker offers auto-detect and 13 Indian languages. Teachers read every answer in English, with the original available.
 - The answer box stays editable so the student can fix a misheard word before Next.
 - Every spoken question is also shown as text; every timer is also shown as a number.
 - All controls work with keyboard and screen reader labels; colour is never the only signal, since each verdict badge also carries a word.

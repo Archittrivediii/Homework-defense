@@ -16,6 +16,9 @@ const ans = (over: Partial<ReportAnswer> = {}): ReportAnswer => ({
   input_source: 'spoken',
   transcriber: 'wispr',
   detected_language: 'hi',
+  answer_language: 'en',
+  answer_text_en: null,
+  evidence_from_answer_en: null,
   ...over,
 })
 
@@ -105,5 +108,33 @@ describe('voice source', () => {
     )
     expect(screen.getByText(/2 of 3 answers spoken out loud/)).toBeInTheDocument()
     expect(screen.getByText(/1 typed or pasted/)).toBeInTheDocument()
+  })
+})
+
+describe('multilingual answers', () => {
+  const tamil = ans({
+    answer_text: 'நான் dictionary பயன்படுத்தினேன்',
+    answer_language: 'ta',
+    answer_text_en: 'I used a dictionary',
+    evidence_from_answer: 'dictionary பயன்படுத்தினேன்',
+    evidence_from_answer_en: 'used a dictionary',
+    detected_language: 'ta',
+  })
+
+  it('shows the English translation first, with the original one click away', () => {
+    render(<ReportView report={report([tamil], 'looks_consistent')} />)
+    expect(screen.getByText('Translated from Tamil')).toBeInTheDocument()
+    expect(screen.getByText('I used a dictionary')).toBeInTheDocument()
+    expect(screen.getByText('Original (Tamil)')).toBeInTheDocument()
+    expect(screen.getByText('நான் dictionary பயன்படுத்தினேன்')).toHaveAttribute('lang', 'ta')
+    expect(screen.getByText('“used a dictionary”')).toBeInTheDocument()
+    expect(screen.getByText('“dictionary பயன்படுத்தினேன்”')).toBeInTheDocument()
+    expect(screen.getByText(/Answered in Tamil; shown here in English/)).toBeInTheDocument()
+  })
+
+  it('English answers show no translation badge', () => {
+    render(<ReportView report={report([ans()], 'looks_consistent')} />)
+    expect(screen.queryByText(/Translated from/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Original \(/)).not.toBeInTheDocument()
   })
 })

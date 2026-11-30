@@ -147,9 +147,10 @@ class WisprTranscriber:
 
 
 GEMINI_TRANSCRIBE_PROMPT = """Transcribe this student's spoken answer exactly as spoken.
-They may speak English, Hindi, or a mix of both (Hinglish). Write Hindi words in Latin script as
+They may speak any language (English, Hindi, Tamil, Bengali, Telugu, Marathi, ...) or mix languages.
+Write each language in its usual script; write mixed Hindi-English (Hinglish) in Latin script as
 spoken. Do not translate, correct grammar, summarize or add anything. Output only the transcript.
-If there is no speech, output nothing.
+If there is no speech, output nothing.{lang_hint}
 Words that may appear (spell them like this): {vocab}"""
 
 
@@ -171,7 +172,10 @@ class GeminiTranscriber:
         client = genai.Client(api_key=settings.gemini_api_key)
         contents = [
             types.Part.from_bytes(data=wav, mime_type="audio/wav"),
-            GEMINI_TRANSCRIBE_PROMPT.format(vocab=", ".join(dictionary) or "(none)"),
+            GEMINI_TRANSCRIBE_PROMPT.format(
+                vocab=", ".join(dictionary) or "(none)",
+                lang_hint=f"\nThe student chose this language: {language[0]}." if language else "",
+            ),
         ]
         cfg = types.GenerateContentConfig(temperature=0)
         models = [m for m in (settings.gemini_model, settings.gemini_fallback_model) if m]

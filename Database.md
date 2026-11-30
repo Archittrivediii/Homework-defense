@@ -56,6 +56,9 @@ Created by a teacher (a Supabase Auth user); students defend through its share c
 | `input_source` | TEXT | `spoken`, `spoken_edited` or `typed`; set by the server by comparing the answer with its own transcripts |
 | `transcriber` | TEXT | `wispr` or `gemini`, for spoken answers |
 | `detected_language` | TEXT | Language Wispr detected, e.g. `hi` |
+| `answer_language` | TEXT | ISO 639-1 code of the language answered in, e.g. `ta` |
+| `answer_text_en` | TEXT | English translation shown to the teacher; equals the answer when it was in English |
+| `evidence_answer_en` | TEXT | English version of `evidence_answer` |
 | `needs_review` | BOOLEAN | True when Gemini's evidence quote was not found in the answer (Security tab) |
 | `created_at` | TIMESTAMPTZ | Set on insert |
 

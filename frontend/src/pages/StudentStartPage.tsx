@@ -76,7 +76,7 @@ export default function StudentStartPage() {
             {[
               ['1', 'Paste your work', 'Code, a solution or an essay.'],
               ['2', 'Get 4 questions', 'About your own submission, 30 seconds each.'],
-              ['3', 'Answer by voice', 'Hold the mic and speak. Wispr Flow turns your voice into text.'],
+              ['3', 'Answer by voice', 'Hold the mic and speak, in any language. Wispr Flow turns your voice into text.'],
             ].map(([n, title, body]) => (
               <li key={n} className="flex gap-3">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink-950 font-bold text-white">

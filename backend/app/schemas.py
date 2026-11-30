@@ -38,7 +38,10 @@ class GeminiQuestions(BaseModel):
 
 class GeminiScore(BaseModel):
     verdict: str
+    answer_language: str
+    answer_in_english: str
     evidence_from_answer: str
+    evidence_from_answer_en: str
     evidence_from_submission: str
     follow_up_question: str
 
@@ -81,7 +84,10 @@ class AnswerIn(BaseModel):
 
 class ScoreOut(BaseModel):
     verdict: Verdict
+    answer_language: str | None = None
+    answer_in_english: str | None = None
     evidence_from_answer: str
+    evidence_from_answer_en: str | None = None
     evidence_from_submission: str
     follow_up_question: str
     needs_review: bool = False
@@ -108,6 +114,10 @@ class ReportAnswer(BaseModel):
     input_source: InputSource | None = None
     transcriber: Transcriber | None = None
     detected_language: str | None = None
+    # Multilingual: the answer's language and its English translation, for the teacher.
+    answer_language: str | None = None
+    answer_text_en: str | None = None
+    evidence_from_answer_en: str | None = None
 
 
 class ProgressOut(BaseModel):

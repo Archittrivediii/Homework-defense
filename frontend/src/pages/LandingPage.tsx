@@ -33,8 +33,8 @@ export default function LandingPage() {
           they can explain it.
         </h1>
         <p className="max-w-xl text-ink-600">
-          Students defend their own homework out loud in about 3 minutes. You get a short report on
-          who to talk to, without accusing anyone.
+          Students defend their own homework out loud, in any language, in about 3 minutes. You get a
+          short report in English on who to talk to, without accusing anyone.
         </p>
         <div className="flex flex-col gap-3 sm:flex-row">
           <Link to={primary.to} className={btnPrimary}>
@@ -196,8 +196,8 @@ export default function LandingPage() {
             label="Spoken"
             icon={<WaveIcon className="h-5 w-5" />}
             title="Transcribed by Wispr Flow"
-            body="The student holds the mic; Wispr Flow turns speech into text."
-            points={['English, Hindi or Hinglish', 'Code words spelled right', 'Audio is never stored']}
+            body="The student holds the mic and speaks in their own language; Wispr Flow turns it into text."
+            points={['Any Indian language, or a mix', 'Translated to English for you', 'Code words spelled right']}
           />
           <Plan
             featured
@@ -228,9 +228,10 @@ export default function LandingPage() {
             No. They open your assignment link, type their name, paste their work and answer. Only
             teachers sign in.
           </Faq>
-          <Faq q="Does it work in Hindi or Hinglish?">
-            Yes. Students can answer in English, Hindi or a mix. Scoring judges meaning only, so
-            grammar, accent and mixing languages are never penalised.
+          <Faq q="Can students answer in their own language?">
+            Yes. Students can speak Hindi, Tamil, Bengali, Telugu, Marathi and other languages, or mix
+            them. Their answer is kept as they said it, and translated into English for you. Scoring
+            judges meaning only, so accent, grammar and language never count against them.
           </Faq>
           <Faq q="What if a student is just nervous?">
             Reports never say "cheated". They say who might need a conversation, with evidence, and you
@@ -364,7 +365,7 @@ function MiniTranscript() {
         “Phir chhote words jaise the, a, is bhi count honge, aur 'the' sabse top pe aayega.”
       </p>
       <span className="flex items-center gap-1.5 text-[11px] font-semibold text-sky-700">
-        <WaveIcon className="h-3.5 w-3.5" /> 0.4 s · Hindi
+        <WaveIcon className="h-3.5 w-3.5" /> Hindi → English
       </span>
     </div>
   )

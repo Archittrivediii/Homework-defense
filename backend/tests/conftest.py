@@ -31,8 +31,10 @@ GOOD_QUESTIONS = {
 }
 
 
-def score(verdict="consistent", ev="dictionary", sub="counts.get(w, 0)", fu="Why get?"):
-    return {"verdict": verdict, "evidence_from_answer": ev,
+def score(verdict="consistent", ev="dictionary", sub="counts.get(w, 0)", fu="Why get?",
+          lang="en", english="", ev_en=""):
+    return {"verdict": verdict, "answer_language": lang, "answer_in_english": english,
+            "evidence_from_answer": ev, "evidence_from_answer_en": ev_en or ev,
             "evidence_from_submission": sub, "follow_up_question": fu}
 
 

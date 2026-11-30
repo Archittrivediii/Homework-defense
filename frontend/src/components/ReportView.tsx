@@ -1,4 +1,5 @@
 import type { OverallStatus, QuestionType, Report, ReportAnswer } from '../types'
+import { languageName } from '../lib/languages'
 import { WaveIcon } from './WaveIcon'
 import { StatusBadge, VerdictBadge } from './VerdictBadge'
 
@@ -21,7 +22,6 @@ const TYPE_LABEL: Record<QuestionType, string> = {
 
 const secs = (ms: number) => `${(ms / 1000).toFixed(ms < 10_000 ? 1 : 0)} s`
 
-const LANG_NAMES: Record<string, string> = { en: 'English', hi: 'Hindi' }
 
 /** Spoken answers: we know when the student pressed the mic, so that is a real start time.
  *  Typed or dictated-elsewhere answers: we only know when text first appeared. */
@@ -39,7 +39,7 @@ export function timingText(a: ReportAnswer): string {
 
 export function sourceText(a: ReportAnswer): string | null {
   const engine = a.transcriber === 'gemini' ? 'Gemini stand-in' : 'Wispr Flow'
-  const lang = a.detected_language ? ` · ${LANG_NAMES[a.detected_language] ?? a.detected_language}` : ''
+  const lang = a.detected_language ? ` · ${languageName(a.detected_language)}` : ''
   if (a.input_source === 'spoken') return `Spoken, transcribed by ${engine}${lang}`
   if (a.input_source === 'spoken_edited') return `Spoken (${engine}${lang}), then edited by hand`
   if (a.input_source === 'typed') return 'Typed or pasted, not spoken in the app'
@@ -51,6 +51,7 @@ export function ReportView({ report }: { report: Report }) {
   const given = report.answers.filter((a) => a.answer_text)
   const spoken = given.filter((a) => a.input_source === 'spoken' || a.input_source === 'spoken_edited')
   const typed = given.filter((a) => a.input_source === 'typed')
+  const languages = [...new Set(given.filter(isTranslated).map((a) => languageName(a.answer_language)))]
   return (
     <article className="flex flex-col gap-5" aria-label={`Report for ${report.student_name}`}>
       <header className="flex flex-col gap-3">
@@ -75,6 +76,7 @@ export function ReportView({ report }: { report: Report }) {
               <strong>Voice:</strong> {spoken.length} of {given.length} answers spoken out loud
               {typed.length > 0 &&
                 `; ${typed.length} typed or pasted, so they don't show the student explaining it themselves`}
+              {languages.length > 0 && `. Answered in ${languages.join(', ')}; shown here in English`}
             </span>
           </p>
         )}
@@ -99,7 +101,13 @@ export function ReportView({ report }: { report: Report }) {
   )
 }
 
+/** True when the answer was given in another language and has an English translation. */
+export const isTranslated = (a: ReportAnswer) =>
+  !!a.answer_text && !!a.answer_text_en && !!a.answer_language && a.answer_language !== 'en' &&
+  a.answer_text_en.trim() !== a.answer_text.trim()
+
 function AnswerCard({ a, total }: { a: ReportAnswer; total: number }) {
+  const translated = isTranslated(a)
   return (
     <li className="flex flex-col gap-3 card p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -111,9 +119,30 @@ function AnswerCard({ a, total }: { a: ReportAnswer; total: number }) {
       <p className="text-lg font-semibold">{a.question.text}</p>
 
       <div>
-        <h3 className="text-sm font-semibold text-ink-600">Student's answer</h3>
+        <h3 className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink-600">
+          Student's answer
+          {translated && (
+            <span className="rounded-full bg-violet-100 px-2 py-0.5 text-xs font-semibold text-violet-800">
+              Translated from {languageName(a.answer_language)}
+            </span>
+          )}
+        </h3>
         {a.answer_text ? (
-          <p className="mt-1 whitespace-pre-wrap">{a.answer_text}</p>
+          translated ? (
+            <>
+              <p className="mt-1 whitespace-pre-wrap">{a.answer_text_en}</p>
+              <details className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-sm">
+                <summary className="cursor-pointer font-semibold text-ink-600">
+                  Original ({languageName(a.answer_language)})
+                </summary>
+                <p className="mt-1 whitespace-pre-wrap text-ink-800" lang={a.answer_language ?? undefined}>
+                  {a.answer_text}
+                </p>
+              </details>
+            </>
+          ) : (
+            <p className="mt-1 whitespace-pre-wrap">{a.answer_text}</p>
+          )
         ) : (
           <p className="mt-1 italic text-ink-600">No answer given</p>
         )}
@@ -133,7 +162,12 @@ function AnswerCard({ a, total }: { a: ReportAnswer; total: number }) {
       {(a.evidence_from_answer || a.evidence_from_submission) && (
         <div className="grid gap-3 sm:grid-cols-2">
           {a.evidence_from_answer && (
-            <Evidence title="From the answer" text={a.evidence_from_answer} />
+            <Evidence
+              title="From the answer"
+              text={translated && a.evidence_from_answer_en ? a.evidence_from_answer_en : a.evidence_from_answer}
+              original={translated ? a.evidence_from_answer : undefined}
+              lang={a.answer_language}
+            />
           )}
           {a.evidence_from_submission && (
             <Evidence title="From the submission" text={a.evidence_from_submission} mono />
@@ -157,7 +191,20 @@ function AnswerCard({ a, total }: { a: ReportAnswer; total: number }) {
   )
 }
 
-function Evidence({ title, text, mono }: { title: string; text: string; mono?: boolean }) {
+function Evidence({
+  title,
+  text,
+  mono,
+  original,
+  lang,
+}: {
+  title: string
+  text: string
+  mono?: boolean
+  /** The quote in the student's own language, when `text` is its translation. */
+  original?: string
+  lang?: string | null
+}) {
   return (
     <figure className="rounded-lg bg-slate-50 p-3">
       <figcaption className="text-sm font-semibold text-ink-600">{title}</figcaption>
@@ -166,6 +213,11 @@ function Evidence({ title, text, mono }: { title: string; text: string; mono?: b
       >
         “{text}”
       </blockquote>
+      {original && (
+        <p className="mt-1 text-sm text-ink-400" lang={lang ?? undefined}>
+          “{original}”
+        </p>
+      )}
     </figure>
   )
 }

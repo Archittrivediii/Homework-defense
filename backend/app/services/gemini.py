@@ -46,6 +46,14 @@ class ScoreResult:
     evidence_from_submission: str
     follow_up_question: str
     needs_review: bool = False
+    answer_language: str | None = None
+    answer_in_english: str | None = None
+    evidence_from_answer_en: str | None = None
+
+
+def clean_language(code: str) -> str | None:
+    code = code.strip().lower().replace("_", "-").split("-")[0]
+    return code if re.fullmatch(r"[a-z]{2,3}", code) else None
 
 
 # ------------------------------------------------------------------ helpers
@@ -195,18 +203,29 @@ class GeminiService:
                 feedback = 'verdict must be exactly "consistent", "partial" or "cant_explain".'
                 continue
 
+            lang = clean_language(out.answer_language)
+            english = out.answer_in_english.strip()[:4000]
+            if lang == "en" or not english:
+                english = answer  # already English (or no translation): show the real words
             result = ScoreResult(
                 verdict=verdict,
                 evidence_from_answer=out.evidence_from_answer.strip(),
                 evidence_from_submission=out.evidence_from_submission.strip(),
                 follow_up_question=out.follow_up_question.strip(),
+                answer_language=lang,
+                answer_in_english=english,
+                evidence_from_answer_en=(
+                    out.evidence_from_answer.strip() if lang == "en" else out.evidence_from_answer_en.strip()
+                ),
             )
             problems = []
             if not evidence_in_answer(result.evidence_from_answer, answer):
                 problems.append(
                     "evidence_from_answer must be copied exactly from the student's answer."
                 )
-            if contains_forbidden(result.follow_up_question, result.evidence_from_submission):
+            if contains_forbidden(
+                result.follow_up_question, result.evidence_from_submission, result.answer_in_english or ""
+            ) and not contains_forbidden(answer):
                 problems.append("Do not use accusatory words such as 'cheated' or 'plagiarized'.")
             if not problems:
                 return result

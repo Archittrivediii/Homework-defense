@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import type { Voice } from '../hooks/useVoice'
+import { LANGUAGES, languageName } from '../lib/languages'
 import type { VoiceLang } from '../types'
 import { WaveIcon } from './WaveIcon'
 
@@ -7,7 +8,6 @@ const MAX_ANSWER = 1500
 /** A press shorter than this is a tap: recording keeps going until the next tap. */
 const TAP_MS = 350
 
-const LANG_NAMES: Record<string, string> = { en: 'English', hi: 'Hindi' }
 
 /**
  * Voice-first answer input. The student holds the button (or taps to start/stop) and speaks;
@@ -161,9 +161,12 @@ export function AnswerBox({
               disabled={recording || busy}
               className="min-h-12 rounded-xl border border-slate-200 bg-white px-3 text-ink-950"
             >
-              <option value="auto">Auto (Hinglish)</option>
-              <option value="en">English</option>
-              <option value="hi">Hindi</option>
+              <option value="auto">Any language (auto)</option>
+              {LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.name === l.native ? l.name : `${l.name} · ${l.native}`}
+                </option>
+              ))}
             </select>
           </label>
         </div>
@@ -172,7 +175,7 @@ export function AnswerBox({
           <p className="mt-3 text-center text-sm text-ink-600 sm:text-left">
             ✓ Transcribed by {voice.last.engine === 'wispr' ? 'Wispr Flow' : 'Gemini'} in{' '}
             {(voice.last.ms / 1000).toFixed(1)} s
-            {voice.last.language && ` · ${LANG_NAMES[voice.last.language] ?? voice.last.language}`}
+            {voice.last.language && ` · ${languageName(voice.last.language)}`}
           </p>
         )}
         {voice.error && (
@@ -211,8 +214,8 @@ export function AnswerBox({
           className="field py-3 text-lg disabled:bg-slate-50"
         />
         <p id="answer-hint" className="text-sm text-ink-600">
-          Fix a misheard word if you need to. Speak your answer; typed text is marked as typed in
-          the report.
+          Speak in any language you like; your teacher reads it in English. Fix a misheard word if
+          you need to. Typed text is marked as typed in the report.
         </p>
       </div>
     </div>

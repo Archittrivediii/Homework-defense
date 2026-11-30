@@ -3,7 +3,8 @@ export type Verdict = 'consistent' | 'partial' | 'cant_explain'
 export type OverallStatus = 'needs_conversation' | 'recommend_follow_up' | 'looks_consistent'
 export type InputSource = 'spoken' | 'spoken_edited' | 'typed'
 export type Transcriber = 'wispr' | 'gemini'
-export type VoiceLang = 'auto' | 'en' | 'hi'
+/** 'auto' or a language code from lib/languages.ts */
+export type VoiceLang = string
 
 export interface Question {
   id: string
@@ -53,6 +54,10 @@ export interface ReportAnswer {
   input_source: InputSource | null
   transcriber: Transcriber | null
   detected_language: string | null
+  /** Language the student answered in, and the English translation for the teacher. */
+  answer_language: string | null
+  answer_text_en: string | null
+  evidence_from_answer_en: string | null
 }
 
 export interface Report {

@@ -38,7 +38,9 @@ sessions_limiter = RateLimiter(settings.rate_limit_sessions_per_min)
 answers_limiter = RateLimiter(settings.rate_limit_answers_per_min)
 transcribe_limiter = RateLimiter(settings.rate_limit_transcribe_per_min)
 
-LANGS = {"auto": None, "en": ["en"], "hi": ["hi"]}
+# Languages a student can pick for transcription ("auto" lets the engine detect it).
+VOICE_LANGS = ("en", "hi", "bn", "ta", "te", "mr", "gu", "kn", "ml", "pa", "ur", "or", "as")
+LANGS: dict[str, list[str] | None] = {"auto": None, **{c: [c] for c in VOICE_LANGS}}
 _background: set[asyncio.Task] = set()
 
 
@@ -101,7 +103,7 @@ async def transcribe_answer(
     session_id: str,
     question_id: str,
     request: Request,
-    lang: str = Query("auto", pattern="^(auto|en|hi)$"),
+    lang: str = Query("auto", pattern="^(" + "|".join(LANGS) + ")$"),
     db: Session = Depends(get_db),
     transcriber=Depends(get_transcriber),
 ):
@@ -164,6 +166,9 @@ async def submit_answer(
         a = q.answer
         return ScoreOut(
             verdict=a.verdict,
+            answer_language=a.answer_language,
+            answer_in_english=a.answer_text_en,
+            evidence_from_answer_en=a.evidence_answer_en,
             evidence_from_answer=a.evidence_answer or "",
             evidence_from_submission=a.evidence_submission or "",
             follow_up_question=a.follow_up or "",
@@ -200,6 +205,9 @@ async def submit_answer(
     a.evidence_submission = result.evidence_from_submission
     a.follow_up = result.follow_up_question
     a.needs_review = result.needs_review
+    a.answer_language = result.answer_language
+    a.answer_text_en = result.answer_in_english
+    a.evidence_answer_en = result.evidence_from_answer_en
     db.commit()
 
     db.refresh(s)
@@ -210,6 +218,9 @@ async def submit_answer(
 
     return ScoreOut(
         verdict=result.verdict,
+        answer_language=result.answer_language,
+        answer_in_english=result.answer_in_english,
+        evidence_from_answer_en=result.evidence_from_answer_en,
         evidence_from_answer=result.evidence_from_answer,
         evidence_from_submission=result.evidence_from_submission,
         follow_up_question=result.follow_up_question,
@@ -251,6 +262,9 @@ def get_report(
                 input_source=a.input_source if a else None,
                 transcriber=a.transcriber if a else None,
                 detected_language=a.detected_language if a else None,
+                answer_language=a.answer_language if a else None,
+                answer_text_en=a.answer_text_en if a else None,
+                evidence_from_answer_en=a.evidence_answer_en if a else None,
             )
         )
     return ReportOut(

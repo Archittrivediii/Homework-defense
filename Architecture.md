@@ -25,6 +25,8 @@ Vite, React, TypeScript and Tailwind CSS. State lives in React hooks (a `useDefe
 
 Voice handling: the browser `speechSynthesis` reads each question. The student answers by holding a mic button (or tapping to start and stop). The browser records 16 kHz mono 16-bit WAV, the format the Wispr Flow API takes, and posts it to the backend. The backend sends it to the Wispr Flow REST API with the Wispr key kept server-side, and with the submission's identifiers and names (`counts.get`, `top_words`, `Kabir`) as Wispr's `dictionary_context`, so code terms are transcribed correctly. The transcript is appended to an editable answer box. Without `WISPR_API_KEY`, Gemini transcribes as a stand-in and the UI and report say so. Wispr is warmed up (its `warmup_dash` endpoint) while Gemini writes the questions.
 
+Languages: students may answer in any language (the picker lists 13 Indian languages plus auto-detect). The transcript stays in the student's language and script. The scoring call also returns the answer's language, a faithful English translation, and the evidence quote in both the original (checked against the real answer) and English. The teacher's report shows English first, with the original one click away.
+
 Spoken vs typed: the backend keeps the text of every recording it transcribed for a question. When the answer arrives, it compares the answer with those transcripts and labels it `spoken`, `spoken_edited` or `typed`; the client cannot claim this. A ChatGPT answer pasted into the box is labelled typed, which is what makes voice the anti-cheating mechanism.
 
 Timing: `first_word_ms` is when the student pressed the mic (a real start time), or for typed answers when text first appeared; total time is the gap to Next.
